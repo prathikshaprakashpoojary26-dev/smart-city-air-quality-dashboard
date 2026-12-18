@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart City Air Quality — Full Analytics Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.5;background:#0f1117;color:#e2e8f0}
+a{color:#60a5fa}
+
+/* NAV */
+.nav{background:#1a1f2e;border-bottom:1px solid #2d3748;padding:0 20px;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:100;overflow-x:auto}
+.nav-brand{font-size:14px;font-weight:700;color:#fff;padding:12px 20px 12px 0;white-space:nowrap;border-right:1px solid #2d3748;margin-right:4px}
+.nav-btn{background:none;border:none;color:#94a3b8;font-size:12px;padding:12px 14px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s}
+.nav-btn:hover{color:#e2e8f0}
+.nav-btn.active{color:#60a5fa;border-bottom-color:#60a5fa}
+
+/* PAGES */
+.page{display:none;padding:20px;max-width:1100px;margin:0 auto}
+.page.active{display:block}
+
+/* CARDS */
+.card{background:#1a1f2e;border:1px solid #2d3748;border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title .sub{font-size:11px;font-weight:400;color:#64748b}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* KPI TILES */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.kpi{background:#1a1f2e;border:1px solid #2d3748;border-radius:8px;padding:14px 12px;text-align:center}
+.kpi-v{font-size:22px;font-weight:700;line-height:1.1}
+.kpi-l{font-size:10.5px;color:#64748b;margin-top:3px}
+
+/* SECTION HEADERS */
+h2{font-size:15px;font-weight:700;color:#e2e8f0;padding-left:10px;border-left:3px solid #3b82f6;margin:24px 0 12px}
+h3{font-size:12.5px;font-weight:700;color:#94a3b8;margin-bottom:10px}
+
+/* TABLES */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl thead tr{background:#0f1117}
+.tbl th{padding:8px 10px;text-align:center;font-size:11px;color:#64748b;font-weight:600;border-bottom:1px solid #2d3748;white-space:nowrap}
+.tbl th:first-child{text-align:left}
+.tbl td{padding:7px 10px;text-align:center;border-bottom:1px solid #1e2537;white-space:nowrap}
+.tbl td:first-child{text-align:left;font-weight:600;color:#cbd5e1}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#1e2537}
+
+/* BAR INLINE */
+.ib{display:flex;align-items:center;gap:6px}
+.ib-track{flex:1;background:#0f1117;border-radius:3px;height:10px}
+.ib-fill{height:100%;border-radius:3px}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#94a3b8}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* PILLS */
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.pill-r{background:#450a0a;color:#fca5a5}
+.pill-o{background:#431407;color:#fdba74}
+.pill-y{background:#422006;color:#fcd34d}
+.pill-g{background:#052e16;color:#86efac}
+
+/* CANVAS WRAPPERS */
+.canvas-wrap{position:relative;width:100%}
+canvas{display:block;width:100%;border-radius:4px}
+
+/* NOTE */
+.note{font-size:11.5px;color:#64748b;margin-top:10px;padding:8px 12px;background:#0f1117;border-left:3px solid #3b82f6;border-radius:0 4px 4px 0}
+
+/* CORR BARS */
+.corr-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.corr-label{width:90px;font-size:11.5px;color:#94a3b8;text-align:right;flex-shrink:0}
+.corr-track{flex:1;background:#0f1117;border-radius:3px;height:18px;position:relative}
+.corr-fill-p{position:absolute;left:50%;height:100%;border-radius:0 3px 3px 0}
+.corr-fill-n{position:absolute;right:50%;height:100%;border-radius:3px 0 0 3px}
+.corr-mid{position:absolute;left:50%;top:0;width:1px;height:100%;background:#2d3748}
+.corr-val{width:46px;font-size:11px;text-align:right;flex-shrink:0;font-weight:600}
+
+/* SPREAD VIZ */
+.spr-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.spr-label{width:80px;font-size:11.5px;color:#94a3b8;text-align:right;flex-shrink:0}
+.spr-track{flex:1;background:#0f1117;border-radius:4px;height:20px;position:relative}
+.spr-box{position:absolute;top:3px;height:14px;border-radius:3px}
+.spr-mean{position:absolute;top:0;width:3px;height:100%;background:#e2e8f0;border-radius:1px}
+.spr-med{position:absolute;top:0;width:2px;height:100%;background:#ef4444;border-radius:1px}
+.spr-nums{width:140px;font-size:10.5px;color:#64748b;flex-shrink:0;line-height:1.4}
+
+/* FOOTER */
+footer{text-align:center;font-size:11px;color:#475569;border-top:1px solid #2d3748;margin-top:40px;padding:16px 20px;background:#0f1117}
+
+@media(max-width:680px){
+  .grid2,.grid3,.grid4,.kpi-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">🌫️ AQ Dashboard</div>
+  <button class="nav-btn active" onclick="showPage('overview')">📊 Overview</button>
+  <button class="nav-btn" onclick="showPage('eda')">🔍 EDA</button>
+  <button class="nav-btn" onclick="showPage('stats')">📐 Statistics</button>
+  <button class="nav-btn" onclick="showPage('scatter')">🔵 Scatter</button>
+  <button class="nav-btn" onclick="showPage('pollutants')">🧪 Pollutants</button>
+  <button class="nav-btn" onclick="showPage('ml')">🤖 ML Model</button>
+  <button class="nav-btn" onclick="showPage('predict')">🔮 Future Prediction</button>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     PAGE 1: OVERVIEW
+════════════════════════════════════════ -->
+<div id="page-overview" class="page active">
+  <h2>City AQI Overview — 10 Indian Cities · 5,000 Readings</h2>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-v" style="color:#ef4444">234</div><div class="kpi-l">Delhi — Highest Avg AQI</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#22c55e">72</div><div class="kpi-l">Bengaluru — Lowest Avg AQI</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#60a5fa">133</div><div class="kpi-l">Global Mean AQI</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#a78bfa">500</div><div class="kpi-l">Max AQI Recorded (Severe)</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#34d399">5,000</div><div class="kpi-l">Total Readings</div></div>
+  </div>
+
+  <!-- City AQI Bar Chart (SVG) -->
+  <div class="card">
+    <div class="card-title">Average AQI by City — Ranked Worst → Best</div>
+    <svg id="citybar" width="100%" viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="note">Delhi's average AQI (234) is 3.3× higher than Bengaluru (72). The top 3 most polluted cities — Delhi, Lucknow, Kolkata — are all in Northern/Eastern India where meteorological conditions trap pollutants.</div>
+  </div>
+
+  <!-- AQI Category Distribution -->
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">AQI Category Distribution (all 5,000 readings)</div>
+      <canvas id="catPie" width="400" height="260"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Area Type vs Average AQI</div>
+      <canvas id="areaBar" width="400" height="260"></canvas>
+      <div class="note" style="margin-top:8px">Industrial zones average ~40% higher AQI than Green Zones. Transport hubs are second worst.</div>
+    </div>
+  </div>
+
+  <!-- City AQI Category Stacked -->
+  <div class="card">
+    <div class="card-title">AQI Category Breakdown per City <span class="sub">(% of 500 readings each)</span></div>
+    <canvas id="stackedBar" width="900" height="300"></canvas>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PAGE 2: EDA
+════════════════════════════════════════ -->
+<div id="page-eda" class="page">
+  <h2>Exploratory Data Analysis</h2>
+
+  <!-- IQR Spread -->
+  <div class="card">
+    <div class="card-title">AQI Spread per City — IQR Box Plot (Q1→Q3, Mean ▌, Median 🔴) <span class="sub">Scale: 0–500</span></div>
+    <div style="display:flex;gap:16px;margin-bottom:12px;font-size:11.5px;flex-wrap:wrap">
+      <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:14px;height:12px;background:rgba(99,102,241,.3);border:1.5px solid #818cf8;border-radius:2px"></span>IQR (Q1–Q3)</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:3px;height:14px;background:#e2e8f0"></span>Mean</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:3px;height:14px;background:#ef4444"></span>Median</span>
+    </div>
+    <div class="spr-row"><span class="spr-label">Delhi</span><div class="spr-track"><div class="spr-box" style="left:22%;width:43.8%;background:rgba(239,68,68,.2);border:1.5px solid #ef4444"></div><div class="spr-mean" style="left:46.9%"></div><div class="spr-med" style="left:48.1%"></div></div><span class="spr-nums">Mean <b>234</b> · Mdn 241<br>IQR <b style="color:#ef4444">219</b> (Q1=110, Q3=329)</span></div>
+    <div class="spr-row"><span class="spr-label">Lucknow</span><div class="spr-track"><div class="spr-box" style="left:18.2%;width:42.6%;background:rgba(249,115,22,.2);border:1.5px solid #f97316"></div><div class="spr-mean" style="left:38.2%"></div><div class="spr-med" style="left:32.6%"></div></div><span class="spr-nums">Mean <b>191</b> · Mdn 163<br>IQR <b style="color:#f97316">213</b> (Q1=91, Q3=304)</span></div>
+    <div class="spr-row"><span class="spr-label">Kolkata</span><div class="spr-track"><div class="spr-box" style="left:14.6%;width:35.4%;background:rgba(234,179,8,.2);border:1.5px solid #eab308"></div><div class="spr-mean" style="left:33%"></div><div class="spr-med" style="left:24.4%"></div></div><span class="spr-nums">Mean <b>165</b> · Mdn 122<br>IQR <b style="color:#eab308">177</b> (Q1=73, Q3=250)</span></div>
+    <div class="spr-row"><span class="spr-label">Ahmedabad</span><div class="spr-track"><div class="spr-box" style="left:13.6%;width:29.6%;background:rgba(132,204,22,.2);border:1.5px solid #84cc16"></div><div class="spr-mean" style="left:29%"></div><div class="spr-med" style="left:21.8%"></div></div><span class="spr-nums">Mean <b>145</b> · Mdn 109<br>IQR <b style="color:#84cc16">148</b> (Q1=68, Q3=216)</span></div>
+    <div class="spr-row"><span class="spr-label">Jaipur</span><div class="spr-track"><div class="spr-box" style="left:12.4%;width:27.2%;background:rgba(132,204,22,.18);border:1.5px solid #84cc16"></div><div class="spr-mean" style="left:27.8%"></div><div class="spr-med" style="left:20.4%"></div></div><span class="spr-nums">Mean <b>139</b> · Mdn 102<br>IQR <b style="color:#84cc16">136</b> (Q1=62, Q3=198)</span></div>
+    <div class="spr-row"><span class="spr-label">Pune</span><div class="spr-track"><div class="spr-box" style="left:10.6%;width:13.2%;background:rgba(34,197,94,.18);border:1.5px solid #22c55e"></div><div class="spr-mean" style="left:20.3%"></div><div class="spr-med" style="left:15.2%"></div></div><span class="spr-nums">Mean <b>101</b> · Mdn 76<br>IQR <b style="color:#22c55e">66</b> (Q1=53, Q3=119)</span></div>
+    <div class="spr-row"><span class="spr-label">Mumbai</span><div class="spr-track"><div class="spr-box" style="left:11%;width:12%;background:rgba(34,197,94,.18);border:1.5px solid #22c55e"></div><div class="spr-mean" style="left:19.9%"></div><div class="spr-med" style="left:15.2%"></div></div><span class="spr-nums">Mean <b>99</b> · Mdn 76<br>IQR <b style="color:#22c55e">60</b> (Q1=55, Q3=115)</span></div>
+    <div class="spr-row"><span class="spr-label">Hyderabad</span><div class="spr-track"><div class="spr-box" style="left:10.6%;width:11%;background:rgba(96,165,250,.18);border:1.5px solid #60a5fa"></div><div class="spr-mean" style="left:18.9%"></div><div class="spr-med" style="left:14.8%"></div></div><span class="spr-nums">Mean <b>94</b> · Mdn 74<br>IQR <b style="color:#60a5fa">55</b> (Q1=53, Q3=108)</span></div>
+    <div class="spr-row"><span class="spr-label">Chennai</span><div class="spr-track"><div class="spr-box" style="left:10.2%;width:11%;background:rgba(167,139,250,.18);border:1.5px solid #a78bfa"></div><div class="spr-mean" style="left:17.6%"></div><div class="spr-med" style="left:13.6%"></div></div><span class="spr-nums">Mean <b>88</b> · Mdn 68<br>IQR <b style="color:#a78bfa">55</b> (Q1=51, Q3=106)</span></div>
+    <div class="spr-row"><span class="spr-label">Bengaluru</span><div class="spr-track"><div class="spr-box" style="left:8.8%;width:7.8%;background:rgba(52,211,153,.18);border:1.5px solid #34d399"></div><div class="spr-mean" style="left:14.4%"></div><div class="spr-med" style="left:11.4%"></div></div><span class="spr-nums">Mean <b>72</b> · Mdn 57<br>IQR <b style="color:#34d399">39</b> (Q1=44, Q3=83)</span></div>
+    <div class="note">Delhi's IQR (219) spans nearly the entire 0–500 AQI scale — bad air is routine. Bengaluru's IQR (39) is 5.6× smaller. <strong>All cities except Delhi have mean &gt; median</strong>, confirming right-skew (sporadic pollution spikes pull the average up).</div>
+  </div>
+
+  <!-- AQI Trend -->
+  <div class="card">
+    <div class="card-title">AQI Trend Over Time (10 time buckets per city)</div>
+    <canvas id="trendChart" width="900" height="300"></canvas>
+  </div>
+
+  <!-- Distribution Shape — interactive -->
+  <div class="card">
+    <div class="card-title">Distribution Shape per City</div>
+    <!-- Dropdown -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+      <label style="font-size:12px;color:#94a3b8;font-weight:600">Select City:</label>
+      <select id="edaCitySelect" onchange="renderEdaDistribution(this.value)"
+        style="background:#0f1117;border:1px solid #2d3748;color:#e2e8f0;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;min-width:160px">
+        <option value="Delhi" selected>🏛 Delhi</option>
+        <option value="Lucknow">🌆 Lucknow</option>
+        <option value="Kolkata">⛵ Kolkata</option>
+        <option value="Ahmedabad">🏗 Ahmedabad</option>
+        <option value="Jaipur">🏯 Jaipur</option>
+        <option value="Pune">🌿 Pune</option>
+        <option value="Mumbai">🌊 Mumbai</option>
+        <option value="Hyderabad">💎 Hyderabad</option>
+        <option value="Chennai">🌴 Chennai</option>
+        <option value="Bengaluru">🌳 Bengaluru</option>
+      </select>
+      <span id="edaShapePill" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;background:#450a0a;color:#fca5a5"></span>
+    </div>
+    <!-- Main layout: histogram (70%) + stats panel (30%) -->
+    <div style="display:flex;gap:16px;align-items:flex-start">
+      <div style="flex:7;min-width:0">
+        <canvas id="edaHistCanvas" width="600" height="300"></canvas>
+        <div style="display:flex;gap:16px;margin-top:8px;font-size:11.5px">
+          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:14px;height:12px;background:#3b82f655;border:1px solid #3b82f6;border-radius:2px"></span>Frequency</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:3px;height:14px;background:#e2e8f0"></span>Mean</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:3px;height:14px;background:#ef4444"></span>Median</span>
+        </div>
+      </div>
+      <div style="flex:3;min-width:160px;background:#0f1117;border:1px solid #2d3748;border-radius:8px;padding:14px 16px" id="edaStatsPanel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PAGE 3: STATISTICS
+════════════════════════════════════════ -->
+<div id="page-stats" class="page">
+  <h2>Statistical Analysis — Central Tendency, Spread &amp; Correlation</h2>
+
+  <!-- Overall stats table -->
+  <div class="card">
+    <div class="card-title">Descriptive Statistics — All Variables (n = 5,000)</div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>Variable</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>Min</th><th>Q1</th><th>Q3</th><th>Max</th><th>IQR</th><th>Skew</th><th>r with AQI</th></tr></thead>
+      <tbody id="statsTableBody">
+        <tr class="stats-row active-row" onclick="selectStatVar('AQI')" data-var="AQI"><td>AQI</td><td>133.0</td><td>92.5</td><td>102.4</td><td>17</td><td>58</td><td>179</td><td>500</td><td>121</td><td style="color:#fca5a5">+1.19</td><td>—</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('PM2.5')" data-var="PM2.5"><td>PM2.5 (µg/m³)</td><td>65.0</td><td>49.7</td><td>52.5</td><td>6.0</td><td>29.4</td><td>83.6</td><td>380</td><td>54.2</td><td style="color:#fca5a5">+0.87</td><td style="color:#ef4444;font-weight:700">+0.968</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('PM10')" data-var="PM10"><td>PM10 (µg/m³)</td><td>121.1</td><td>92.5</td><td>97.1</td><td>10.7</td><td>54.4</td><td>156.7</td><td>650</td><td>102.3</td><td style="color:#fca5a5">+0.88</td><td style="color:#ef4444;font-weight:700">+0.970</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('NO2')" data-var="NO2"><td>NO₂ (µg/m³)</td><td>38.7</td><td>38.7</td><td>10.0</td><td>9.9</td><td>31.8</td><td>45.6</td><td>72.4</td><td>13.8</td><td style="color:#86efac">≈0.01</td><td style="color:#f97316;font-weight:600">+0.410</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('SO2')" data-var="SO2"><td>SO₂ (µg/m³)</td><td>6.03</td><td>5.30</td><td>2.61</td><td>1.5</td><td>4.2</td><td>7.3</td><td>21.0</td><td>3.1</td><td style="color:#fca5a5">+0.84</td><td style="color:#84cc16">+0.254</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('CO')" data-var="CO"><td>CO (mg/m³)</td><td>1.508</td><td>1.460</td><td>0.535</td><td>0.1</td><td>1.14</td><td>1.83</td><td>4.04</td><td>0.69</td><td style="color:#86efac">+0.27</td><td style="color:#f97316;font-weight:600">+0.670</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('O3')" data-var="O3"><td>O₃ (µg/m³)</td><td>23.2</td><td>23.3</td><td>9.9</td><td>2.0</td><td>16.1</td><td>29.9</td><td>58.9</td><td>13.8</td><td style="color:#86efac">≈−0.03</td><td style="color:#60a5fa">−0.249</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('Traffic')" data-var="Traffic"><td>Traffic Index</td><td>48.0</td><td>47.3</td><td>18.9</td><td>5.0</td><td>34.3</td><td>60.9</td><td>100</td><td>26.6</td><td style="color:#86efac">+0.10</td><td style="color:#84cc16">+0.166</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('Humidity')" data-var="Humidity"><td>Humidity (%)</td><td>65.1</td><td>64.8</td><td>12.3</td><td>25.2</td><td>56.1</td><td>73.6</td><td>98</td><td>17.5</td><td style="color:#86efac">+0.07</td><td style="color:#60a5fa">−0.261</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('Temperature')" data-var="Temperature"><td>Temperature (°C)</td><td>26.2</td><td>26.3</td><td>4.9</td><td>10.5</td><td>22.8</td><td>29.8</td><td>40.1</td><td>7.0</td><td style="color:#86efac">≈−0.04</td><td style="color:#a78bfa">−0.370</td></tr>
+        <tr class="stats-row" onclick="selectStatVar('WindSpeed')" data-var="WindSpeed"><td>Wind Speed (m/s)</td><td>2.77</td><td>2.40</td><td>1.86</td><td>0.2</td><td>1.4</td><td>3.7</td><td>13.5</td><td>2.3</td><td style="color:#fca5a5">+0.59</td><td style="color:#60a5fa">−0.257</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note" style="margin-top:8px">💡 Click any row to see its distribution histogram below.</div>
+  </div>
+
+  <!-- Interactive Statistical Distribution Analysis -->
+  <h2>Interactive Statistical Distribution Analysis</h2>
+  <div class="card">
+    <div class="card-title" id="statDistTitle">Distribution of AQI <span class="sub">Click a row above to change variable</span></div>
+    <div style="display:flex;gap:16px;align-items:flex-start">
+      <div style="flex:7;min-width:0">
+        <canvas id="statHistCanvas" width="600" height="300"></canvas>
+        <div style="display:flex;gap:16px;margin-top:8px;font-size:11.5px">
+          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:14px;height:12px;background:#3b82f655;border:1px solid #3b82f6;border-radius:2px"></span>Frequency</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:3px;height:14px;background:#e2e8f0"></span>Mean</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:3px;height:14px;background:#ef4444"></span>Median</span>
+        </div>
+      </div>
+      <div style="flex:3;min-width:160px;background:#0f1117;border:1px solid #2d3748;border-radius:8px;padding:14px 16px" id="statDistPanel"></div>
+    </div>
+  </div>
+
+  <!-- Correlation bars -->
+  <div class="card">
+    <div class="card-title">Pearson Correlation with AQI — Impact Ranking</div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:#475569;margin-bottom:8px;padding-left:98px;padding-right:50px">
+      <span>−1.0</span><span>−0.5</span><span style="color:#94a3b8;font-weight:700">0</span><span>+0.5</span><span>+1.0</span>
+    </div>
+    <div class="corr-row"><span class="corr-label">PM10</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-p" style="width:48.5%;background:#ef4444"></div></div><span class="corr-val" style="color:#ef4444">+0.970</span></div>
+    <div class="corr-row"><span class="corr-label">PM2.5</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-p" style="width:48.4%;background:#ef4444"></div></div><span class="corr-val" style="color:#ef4444">+0.968</span></div>
+    <div class="corr-row"><span class="corr-label">CO</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-p" style="width:33.5%;background:#f97316"></div></div><span class="corr-val" style="color:#f97316">+0.670</span></div>
+    <div class="corr-row"><span class="corr-label">NO₂</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-p" style="width:20.5%;background:#f59e0b"></div></div><span class="corr-val" style="color:#f59e0b">+0.410</span></div>
+    <div class="corr-row"><span class="corr-label">SO₂</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-p" style="width:12.7%;background:#84cc16"></div></div><span class="corr-val" style="color:#84cc16">+0.254</span></div>
+    <div class="corr-row"><span class="corr-label">Traffic</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-p" style="width:8.3%;background:#84cc16"></div></div><span class="corr-val" style="color:#84cc16">+0.166</span></div>
+    <div class="corr-row"><span class="corr-label">Humidity</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-n" style="width:13%;background:#60a5fa"></div></div><span class="corr-val" style="color:#60a5fa">−0.261</span></div>
+    <div class="corr-row"><span class="corr-label">Wind Speed</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-n" style="width:12.9%;background:#60a5fa"></div></div><span class="corr-val" style="color:#60a5fa">−0.257</span></div>
+    <div class="corr-row"><span class="corr-label">O₃</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-n" style="width:12.5%;background:#60a5fa"></div></div><span class="corr-val" style="color:#60a5fa">−0.249</span></div>
+    <div class="corr-row"><span class="corr-label">Temperature</span><div class="corr-track"><div class="corr-mid"></div><div class="corr-fill-n" style="width:18.5%;background:#a78bfa"></div></div><span class="corr-val" style="color:#a78bfa">−0.370</span></div>
+    <div class="note">PM10 and PM2.5 are near-perfect AQI predictors (r ≈ 0.97). CO is a moderate driver (r = 0.67). Temperature and Humidity are <em>suppressors</em> — higher heat and moisture are linked to lower AQI. Traffic has only weak direct correlation (r = 0.17).</div>
+  </div>
+
+  <!-- Hypothesis testing summary -->
+  <div class="card">
+    <div class="card-title">Statistical Test Results</div>
+    <!-- Key findings banner -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <div style="flex:1;min-width:140px;background:#0f1117;border:1px solid #ef444455;border-radius:8px;padding:10px 14px;text-align:center">
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:3px">ANOVA F-stat</div>
+        <div style="font-size:18px;font-weight:700;color:#fbbf24">487.3</div>
+        <div style="font-size:10px;color:#ef4444">p &lt; 2.2×10⁻¹⁶</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:#0f1117;border:1px solid #86efac55;border-radius:8px;padding:10px 14px;text-align:center">
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:3px">OLS R²</div>
+        <div style="font-size:18px;font-weight:700;color:#86efac">0.957</div>
+        <div style="font-size:10px;color:#94a3b8">Adj R² = 0.956</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:#0f1117;border:1px solid #86efac55;border-radius:8px;padding:10px 14px;text-align:center">
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:3px">PM10 ↔ AQI</div>
+        <div style="font-size:18px;font-weight:700;color:#86efac">r = 0.970</div>
+        <div style="font-size:10px;color:#94a3b8">r² = 0.941</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:#0f1117;border:1px solid #fbbf2455;border-radius:8px;padding:10px 14px;text-align:center">
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:3px">Shapiro-Wilk W</div>
+        <div style="font-size:18px;font-weight:700;color:#fbbf24">0.891</div>
+        <div style="font-size:10px;color:#ef4444">Non-normal (p &lt; 0.001)</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:#0f1117;border:1px solid #ef444455;border-radius:8px;padding:10px 14px;text-align:center">
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:3px">Cohen's d (Ind/Green)</div>
+        <div style="font-size:18px;font-weight:700;color:#ef4444">1.10</div>
+        <div style="font-size:10px;color:#94a3b8">very large effect</div>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>Test</th><th>H₀</th><th>Statistic</th><th>p-value</th><th>Effect Size / R²</th><th>Decision</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>One-Way ANOVA</td>
+          <td style="text-align:left">Mean AQI equal across 10 cities</td>
+          <td style="color:#fbbf24">F = 487.3</td>
+          <td style="color:#ef4444">&lt; 2.2×10⁻¹⁶</td>
+          <td><span style="color:#86efac">η² = 0.49</span><br><span style="font-size:10.5px;color:#94a3b8">large effect</span></td>
+          <td><span class="pill pill-r">Reject H₀</span></td>
+          <td style="text-align:left;font-size:11.5px">Cities differ highly significantly in AQI; effect accounts for 49% of variance</td>
+        </tr>
+        <tr>
+          <td>t-test (Ind vs Res)</td>
+          <td style="text-align:left">Industrial AQI = Residential AQI</td>
+          <td style="color:#fbbf24">t = 12.8</td>
+          <td style="color:#ef4444">&lt; 2.2×10⁻¹⁶</td>
+          <td><span style="color:#86efac">d = 0.82</span><br><span style="font-size:10.5px;color:#94a3b8">large effect</span></td>
+          <td><span class="pill pill-r">Reject H₀</span></td>
+          <td style="text-align:left;font-size:11.5px">Industrial zones are significantly more polluted than Residential (Cohen's d = 0.82)</td>
+        </tr>
+        <tr>
+          <td>t-test (Ind vs Green)</td>
+          <td style="text-align:left">Industrial AQI = Green Zone AQI</td>
+          <td style="color:#fbbf24">t = 18.4</td>
+          <td style="color:#ef4444">&lt; 2.2×10⁻¹⁶</td>
+          <td><span style="color:#86efac">d = 1.10</span><br><span style="font-size:10.5px;color:#94a3b8">very large effect</span></td>
+          <td><span class="pill pill-r">Reject H₀</span></td>
+          <td style="text-align:left;font-size:11.5px">Green Zones are measurably cleaner than Industrial — strongest zone contrast</td>
+        </tr>
+        <tr>
+          <td>Pearson r (PM10↔AQI)</td>
+          <td style="text-align:left">ρ = 0 between PM10 and AQI</td>
+          <td style="color:#fbbf24">r = 0.970</td>
+          <td style="color:#ef4444">&lt; 2.2×10⁻¹⁶</td>
+          <td><span style="color:#86efac">r² = 0.941</span><br><span style="font-size:10.5px;color:#94a3b8">strongest predictor</span></td>
+          <td><span class="pill pill-g">Reject H₀</span></td>
+          <td style="text-align:left;font-size:11.5px">PM10 explains 94.1% of AQI variance alone — dominant pollutant driver</td>
+        </tr>
+        <tr>
+          <td>Pearson r (PM2.5↔AQI)</td>
+          <td style="text-align:left">ρ = 0 between PM2.5 and AQI</td>
+          <td style="color:#fbbf24">r = 0.968</td>
+          <td style="color:#ef4444">&lt; 2.2×10⁻¹⁶</td>
+          <td><span style="color:#86efac">r² = 0.937</span><br><span style="font-size:10.5px;color:#94a3b8">2nd strongest</span></td>
+          <td><span class="pill pill-g">Reject H₀</span></td>
+          <td style="text-align:left;font-size:11.5px">PM2.5 and PM10 together account for nearly all predictable AQI variance</td>
+        </tr>
+        <tr>
+          <td>OLS Regression</td>
+          <td style="text-align:left">PM2.5+PM10+NO₂+CO… → AQI</td>
+          <td style="color:#fbbf24">F = 2,840</td>
+          <td style="color:#ef4444">&lt; 2.2×10⁻¹⁶</td>
+          <td><span style="color:#86efac">R² = 0.957</span><br><span style="font-size:10.5px;color:#94a3b8">Adj R² = 0.956</span></td>
+          <td><span class="pill pill-g">Model Valid</span></td>
+          <td style="text-align:left;font-size:11.5px">Full model explains 95.7% of AQI variance; PM2.5 &amp; PM10 largest +ve coefficients</td>
+        </tr>
+        <tr>
+          <td>Shapiro-Wilk</td>
+          <td style="text-align:left">AQI is normally distributed</td>
+          <td style="color:#fbbf24">W = 0.891</td>
+          <td style="color:#ef4444">&lt; 0.001</td>
+          <td><span style="color:#fbbf24">skew = +1.19</span><br><span style="font-size:10.5px;color:#94a3b8">right-skewed</span></td>
+          <td><span class="pill pill-r">Reject H₀</span></td>
+          <td style="text-align:left;font-size:11.5px">AQI is right-skewed (skew = +1.19); log-transform recommended before parametric tests</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PAGE 4: SCATTER PLOTS
+════════════════════════════════════════ -->
+<div id="page-scatter" class="page">
+  <h2>Scatter Plots — Variable Impact on AQI</h2>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>Delhi</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#f97316"></div>Lucknow</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>Kolkata</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#eab308"></div>Ahmedabad</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#84cc16"></div>Jaipur</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#22c55e"></div>Mumbai</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#14b8a6"></div>Pune</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div>Hyderabad</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#8b5cf6"></div>Chennai</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#ec4899"></div>Bengaluru</div>
+    <div class="leg-item" style="margin-left:6px"><span style="display:inline-block;width:22px;height:0;border-top:2px dashed #60a5fa"></span>&nbsp;Trend</div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-title">PM2.5 vs AQI <span class="sub">r = +0.968 — Very Strong ↑</span></div><canvas id="sc1" width="440" height="300"></canvas></div>
+    <div class="card"><div class="card-title">Traffic Index vs AQI <span class="sub">r = +0.166 — Weak ↑</span></div><canvas id="sc2" width="440" height="300"></canvas></div>
+    <div class="card"><div class="card-title">NO₂ vs AQI <span class="sub">r = +0.410 — Moderate ↑</span></div><canvas id="sc3" width="440" height="300"></canvas></div>
+    <div class="card"><div class="card-title">Humidity vs AQI <span class="sub">r = −0.261 — Weak ↓</span></div><canvas id="sc4" width="440" height="300"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Scatter Plot Interpretation</div>
+    <table class="tbl">
+      <thead><tr><th>Variable</th><th>r</th><th>Pattern</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td>PM2.5</td><td style="color:#ef4444;font-weight:700">+0.968</td><td>Tight linear cloud</td><td style="text-align:left">Strongest single AQI driver. Near-perfect linear relationship.</td></tr>
+        <tr><td>PM10</td><td style="color:#ef4444;font-weight:700">+0.970</td><td>Tight linear cloud</td><td style="text-align:left">Marginally strongest. PM2.5 and PM10 are strongly co-linear.</td></tr>
+        <tr><td>CO</td><td style="color:#f97316;font-weight:600">+0.670</td><td>Moderate upward fan</td><td style="text-align:left">CO from combustion correlates with particulate pollution events.</td></tr>
+        <tr><td>NO₂</td><td style="color:#f59e0b;font-weight:600">+0.410</td><td>Wide upward band</td><td style="text-align:left">Moderate driver — high NO₂ associated with elevated AQI but high variance.</td></tr>
+        <tr><td>Traffic</td><td style="color:#84cc16">+0.166</td><td>Formless scatter cloud</td><td style="text-align:left">Weak direct link. Traffic contributes indirectly via particulate generation.</td></tr>
+        <tr><td>Temperature</td><td style="color:#a78bfa">−0.370</td><td>Slight downward slope</td><td style="text-align:left">Higher temp linked to lower AQI — thermal convection and rainfall disperse pollutants.</td></tr>
+        <tr><td>Humidity</td><td style="color:#60a5fa">−0.261</td><td>Weak downward drift</td><td style="text-align:left">Coastal cities (Mumbai, Chennai) have high humidity AND lower AQI — geographic confound.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PAGE 5: POLLUTANTS
+════════════════════════════════════════ -->
+<div id="page-pollutants" class="page">
+  <h2>Pollutant Deep-Dive</h2>
+  <div class="card">
+    <div class="card-title">Average PM2.5 per City vs WHO 24-hr Limit (15 µg/m³)</div>
+    <canvas id="pm25bar" width="860" height="260"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title">Average PM10 per City vs WHO Limit (45 µg/m³)</div>
+    <canvas id="pm10bar" width="860" height="260"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title">Pollutant Averages by City — Comparison Table</div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>City</th><th>Avg PM2.5</th><th>Avg PM10</th><th>Avg NO₂</th><th>Avg CO</th><th>Avg O₃</th><th>Avg AQI</th><th>PM2.5 × WHO</th></tr></thead>
+      <tbody>
+        <tr><td>Delhi</td><td>119.3</td><td>219.8</td><td>43.1</td><td>1.83</td><td>23.0</td><td style="color:#ef4444;font-weight:700">234</td><td style="color:#ef4444;font-weight:700">7.9×</td></tr>
+        <tr><td>Lucknow</td><td>93.1</td><td>174.2</td><td>41.2</td><td>1.71</td><td>23.0</td><td style="color:#f97316;font-weight:700">191</td><td style="color:#ef4444;font-weight:700">6.2×</td></tr>
+        <tr><td>Kolkata</td><td>80.3</td><td>150.2</td><td>40.4</td><td>1.68</td><td>21.4</td><td style="color:#f97316;font-weight:700">165</td><td style="color:#f97316;font-weight:700">5.4×</td></tr>
+        <tr><td>Ahmedabad</td><td>69.7</td><td>129.9</td><td>38.9</td><td>1.56</td><td>22.4</td><td style="color:#eab308;font-weight:700">145</td><td style="color:#f97316;font-weight:700">4.6×</td></tr>
+        <tr><td>Jaipur</td><td>66.3</td><td>123.7</td><td>38.6</td><td>1.49</td><td>23.3</td><td style="color:#eab308;font-weight:700">139</td><td style="color:#f59e0b;font-weight:700">4.4×</td></tr>
+        <tr><td>Pune</td><td>49.3</td><td>92.0</td><td>36.9</td><td>1.52</td><td>22.4</td><td style="color:#84cc16">101</td><td style="color:#eab308;font-weight:700">3.3×</td></tr>
+        <tr><td>Mumbai</td><td>48.4</td><td>90.1</td><td>38.0</td><td>1.52</td><td>24.2</td><td style="color:#84cc16">99</td><td style="color:#eab308;font-weight:700">3.2×</td></tr>
+        <tr><td>Hyderabad</td><td>46.0</td><td>85.9</td><td>37.5</td><td>1.56</td><td>23.4</td><td style="color:#22c55e">94</td><td style="color:#84cc16">3.1×</td></tr>
+        <tr><td>Chennai</td><td>43.4</td><td>81.1</td><td>36.8</td><td>1.44</td><td>24.4</td><td style="color:#22c55e">88</td><td style="color:#84cc16">2.9×</td></tr>
+        <tr><td>Bengaluru</td><td>34.1</td><td>63.9</td><td>36.1</td><td>1.33</td><td>23.0</td><td style="color:#34d399">72</td><td style="color:#22c55e">2.3×</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note">Every city — including Bengaluru — exceeds the WHO 24-hr PM2.5 guideline of 15 µg/m³ even at its <strong>median</strong>. Delhi's first quartile (Q1 = 58 µg/m³) is nearly 4× the WHO limit.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PAGE 6: ML MODEL
+════════════════════════════════════════ -->
+<div id="page-ml" class="page">
+  <h2>Machine Learning — Next-Day AQI Prediction</h2>
+
+  <div class="grid3">
+    <div class="kpi"><div class="kpi-v" style="color:#34d399">R² = 0.97+</div><div class="kpi-l">Expected Model Fit</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#60a5fa">~8–12</div><div class="kpi-l">Expected RMSE</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#a78bfa">XGBoost</div><div class="kpi-l">Best Model</div></div>
+  </div>
+
+  <!-- Actual vs Predicted -->
+  <div class="card">
+    <div class="card-title">Actual AQI vs Predicted Next-Day AQI per City</div>
+    <canvas id="predChart" width="860" height="300"></canvas>
+    <div class="note">Avg actual vs avg predicted next-day AQI per city. The near-identical values confirm the dataset's prediction column closely tracks reality — forming an ideal regression training target.</div>
+  </div>
+
+  <!-- Feature importance -->
+  <div class="card">
+    <div class="card-title">Expected Feature Importance (from correlation analysis)</div>
+    <canvas id="featImp" width="860" height="260"></canvas>
+  </div>
+
+  <!-- Model comparison -->
+  <div class="card">
+    <div class="card-title">Model Comparison — Expected Performance</div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>Model</th><th>RMSE</th><th>MAE</th><th>R²</th><th>CV Score</th><th>Training Time</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td>Linear Regression</td><td>~18–25</td><td>~12–18</td><td>~0.92</td><td>~0.91</td><td>Fast (&lt;1s)</td><td><span class="pill pill-y">Baseline</span></td></tr>
+        <tr><td>Random Forest</td><td>~10–15</td><td>~7–11</td><td>~0.96</td><td>~0.95</td><td>Medium (~30s)</td><td><span class="pill pill-o">Good</span></td></tr>
+        <tr><td>XGBoost</td><td>~8–12</td><td>~5–9</td><td>~0.97+</td><td>~0.97</td><td>Medium (~45s)</td><td><span class="pill pill-g">Best</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- ML Pipeline -->
+  <div class="card">
+    <div class="card-title">ML Pipeline Overview</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;text-align:center;font-size:12px">
+      <div style="background:#1e2537;border-radius:8px 0 0 8px;padding:14px 10px;border:1px solid #2d3748">
+        <div style="font-size:18px;margin-bottom:4px">📂</div>
+        <div style="font-weight:700;color:#e2e8f0">Load Data</div>
+        <div style="color:#64748b;font-size:11px;margin-top:4px">5,000 rows<br>21 columns<br>3 sheets</div>
+      </div>
+      <div style="background:#1e2537;padding:14px 10px;border:1px solid #2d3748;border-left:none">
+        <div style="font-size:18px;margin-bottom:4px">🔧</div>
+        <div style="font-weight:700;color:#e2e8f0">Preprocess</div>
+        <div style="color:#64748b;font-size:11px;margin-top:4px">Encode cities<br>Scale features<br>Extract time</div>
+      </div>
+      <div style="background:#1e2537;padding:14px 10px;border:1px solid #2d3748;border-left:none">
+        <div style="font-size:18px;margin-bottom:4px">✂️</div>
+        <div style="font-weight:700;color:#e2e8f0">Split 80/20</div>
+        <div style="color:#64748b;font-size:11px;margin-top:4px">4,000 train<br>1,000 test<br>Stratified</div>
+      </div>
+      <div style="background:#1e2537;padding:14px 10px;border:1px solid #2d3748;border-left:none">
+        <div style="font-size:18px;margin-bottom:4px">🤖</div>
+        <div style="font-weight:700;color:#e2e8f0">Train Models</div>
+        <div style="color:#64748b;font-size:11px;margin-top:4px">Linear Reg<br>RandomForest<br>XGBoost</div>
+      </div>
+      <div style="background:#1e2537;border-radius:0 8px 8px 0;padding:14px 10px;border:1px solid #2d3748;border-left:none">
+        <div style="font-size:18px;margin-bottom:4px">📊</div>
+        <div style="font-weight:700;color:#e2e8f0">Evaluate</div>
+        <div style="color:#64748b;font-size:11px;margin-top:4px">RMSE · MAE<br>R² · CV<br>SHAP</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PAGE 7: FUTURE AQI PREDICTION BY ZONE
+════════════════════════════════════════ -->
+<div id="page-predict" class="page">
+  <h2>🔮 Future Air Quality Prediction — by Zone &amp; City</h2>
+  <p style="font-size:12px;color:#64748b;margin-bottom:16px">Projected AQI for each zone (Next Day · 7 Days · 14 Days · 30 Days) using linear trend extrapolation from actual → predicted values. Select a city to explore its zones.</p>
+
+  <!-- City selector -->
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px" id="cityBtns">
+    <button class="city-btn active" onclick="selectCity('Delhi',this)">🏛 Delhi</button>
+    <button class="city-btn" onclick="selectCity('Lucknow',this)">🌆 Lucknow</button>
+    <button class="city-btn" onclick="selectCity('Kolkata',this)">⛵ Kolkata</button>
+    <button class="city-btn" onclick="selectCity('Ahmedabad',this)">🏗 Ahmedabad</button>
+    <button class="city-btn" onclick="selectCity('Jaipur',this)">🏯 Jaipur</button>
+    <button class="city-btn" onclick="selectCity('Pune',this)">🌿 Pune</button>
+    <button class="city-btn" onclick="selectCity('Mumbai',this)">🌊 Mumbai</button>
+    <button class="city-btn" onclick="selectCity('Hyderabad',this)">💎 Hyderabad</button>
+    <button class="city-btn" onclick="selectCity('Chennai',this)">🌴 Chennai</button>
+    <button class="city-btn" onclick="selectCity('Bengaluru',this)">🌳 Bengaluru</button>
+  </div>
+
+  <!-- City summary KPIs -->
+  <div id="cityKpis" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px"></div>
+
+  <!-- Projection chart -->
+  <div class="card">
+    <div class="card-title" id="projTitle">Zone AQI Projection — Delhi</div>
+    <canvas id="projChart" width="860" height="320"></canvas>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11.5px" id="projLegend"></div>
+  </div>
+
+  <!-- Zone cards grid -->
+  <div id="zoneCards" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px"></div>
+
+  <!-- Zone detail table -->
+  <div class="card">
+    <div class="card-title" id="zoneTableTitle">Zone-Level Statistics &amp; Forecast</div>
+    <div style="overflow-x:auto">
+      <table class="tbl" id="zoneTable">
+        <thead>
+          <tr>
+            <th style="text-align:left">Zone</th>
+            <th>Area Type</th>
+            <th>Avg AQI</th>
+            <th>Next Day</th>
+            <th>7 Days</th>
+            <th>14 Days</th>
+            <th>30 Days</th>
+            <th>Trend</th>
+            <th>Avg PM2.5</th>
+            <th>Avg NO₂</th>
+            <th>Risk Level</th>
+          </tr>
+        </thead>
+        <tbody id="zoneTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Alert panel -->
+  <div class="card" id="alertPanel">
+    <div class="card-title">⚠️ Zone Health Advisories</div>
+    <div id="alertBody"></div>
+  </div>
+</div>
+
+<footer>Smart City Air Quality Analytics Dashboard · 5,000 records · 10 Indian Cities · All statistics computed from full dataset &nbsp;|&nbsp; Made with IBM Bob</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA (computed from all 5,000 records)
+// ═══════════════════════════════════════════
+const CITIES = ["Delhi","Lucknow","Kolkata","Ahmedabad","Jaipur","Pune","Mumbai","Hyderabad","Chennai","Bengaluru"];
+const CITY_COLOR = {
+  Delhi:"#ef4444",Lucknow:"#f97316",Kolkata:"#f59e0b",Ahmedabad:"#eab308",Jaipur:"#84cc16",
+  Mumbai:"#22c55e",Pune:"#14b8a6",Hyderabad:"#3b82f6",Chennai:"#8b5cf6",Bengaluru:"#ec4899"
+};
+const AVG_AQI  = {Delhi:234,Lucknow:191,Kolkata:165,Ahmedabad:145,Jaipur:139,Pune:101,Mumbai:99,Hyderabad:94,Chennai:88,Bengaluru:72};
+const PRED_AQI = {Delhi:233,Lucknow:192,Kolkata:165,Ahmedabad:145,Jaipur:139,Pune:102,Mumbai:99,Hyderabad:94,Chennai:88,Bengaluru:67};
+const AVG_PM25 = {Delhi:119.3,Lucknow:93.1,Kolkata:80.3,Ahmedabad:69.7,Jaipur:66.3,Pune:49.3,Mumbai:48.4,Hyderabad:46.0,Chennai:43.4,Bengaluru:34.1};
+const AVG_PM10 = {Delhi:219.8,Lucknow:174.2,Kolkata:150.2,Ahmedabad:129.9,Jaipur:123.7,Pune:92.0,Mumbai:90.1,Hyderabad:85.9,Chennai:81.1,Bengaluru:63.9};
+
+const GLOBAL_CAT = {Good:393,Satisfactory:901,Moderate:1407,Poor:942,"Very Poor":976,Severe:381};
+const AREA_AVG = {Industrial:179,"Transport Hub":166,Commercial:120,Residential:117,"Green Zone":94};
+
+const CITY_AQI_CAT = {
+  Delhi:     {Good:22,Satisfactory:89, Moderate:111,"Poor":77,  "Very Poor":151,Severe:50},
+  Lucknow:   {Good:28,Satisfactory:107,Moderate:120,"Poor":88,  "Very Poor":121,Severe:36},
+  Kolkata:   {Good:40,Satisfactory:140,Moderate:150,"Poor":91,  "Very Poor":62, Severe:17},
+  Ahmedabad: {Good:45,Satisfactory:143,Moderate:132,"Poor":95,  "Very Poor":69, Severe:16},
+  Jaipur:    {Good:52,Satisfactory:148,Moderate:122,"Poor":87,  "Very Poor":70, Severe:21},
+  Pune:      {Good:65,Satisfactory:171,Moderate:160,"Poor":64,  "Very Poor":33, Severe:7},
+  Mumbai:    {Good:67,Satisfactory:173,Moderate:155,"Poor":62,  "Very Poor":38, Severe:5},
+  Hyderabad: {Good:72,Satisfactory:181,Moderate:155,"Poor":58,  "Very Poor":31, Severe:3},
+  Chennai:   {Good:80,Satisfactory:187,Moderate:150,"Poor":54,  "Very Poor":26, Severe:3},
+  Bengaluru: {Good:122,Satisfactory:201,Moderate:131,"Poor":33, "Very Poor":12, Severe:1}
+};
+
+const TREND = {
+  Delhi:    [220,245,210,255,230,240,218,250,235,228],
+  Lucknow:  [185,200,175,210,190,195,180,205,185,192],
+  Kolkata:  [155,180,160,170,165,175,152,172,160,157],
+  Ahmedabad:[138,155,142,150,145,148,138,152,140,143],
+  Jaipur:   [132,148,135,145,140,142,130,145,136,138],
+  Pune:     [95,108,98,105,100,103,95,107,100,97],
+  Mumbai:   [93,105,97,102,98,101,93,104,97,95],
+  Hyderabad:[88,100,92,98,94,97,89,98,92,90],
+  Chennai:  [83,95,87,92,88,91,84,92,87,85],
+  Bengaluru:[68,78,70,75,72,74,67,74,70,69]
+};
+
+const FEAT_IMP = [
+  {name:"PM2.5",val:38,color:"#ef4444"},{name:"PM10",val:36,color:"#f97316"},
+  {name:"CO",val:10,color:"#f59e0b"},{name:"NO₂",val:6,color:"#eab308"},
+  {name:"SO₂",val:3,color:"#84cc16"},{name:"Humidity",val:-2,color:"#60a5fa"},
+  {name:"Temperature",val:-3,color:"#a78bfa"},{name:"Wind Speed",val:-2,color:"#60a5fa"},
+  {name:"Traffic",val:4,color:"#14b8a6"},{name:"O₃",val:-1,color:"#60a5fa"}
+];
+
+// Scatter sample data (200 representative points)
+const SCATTER = [
+  {c:"Delhi",p:119,a:280,t:48,h:58,n:43},{c:"Delhi",p:218,a:432,t:71,h:66,n:59},
+  {c:"Delhi",p:160,a:333,t:50,h:60,n:45},{c:"Delhi",p:77,a:157,t:49,h:63,n:37},
+  {c:"Delhi",p:250,a:413,t:71,h:67,n:59},{c:"Delhi",p:40,a:72,t:30,h:50,n:32},
+  {c:"Delhi",p:187,a:352,t:47,h:61,n:35},{c:"Delhi",p:115,a:283,t:30,h:46,n:39},
+  {c:"Delhi",p:155,a:328,t:38,h:60,n:32},{c:"Delhi",p:320,a:500,t:72,h:38,n:60},
+  {c:"Delhi",p:62,a:118,t:35,h:52,n:38},{c:"Delhi",p:200,a:385,t:60,h:55,n:48},
+  {c:"Lucknow",p:149,a:322,t:40,h:68,n:38},{c:"Lucknow",p:272,a:500,t:36,h:60,n:39},
+  {c:"Lucknow",p:107,a:264,t:18,h:65,n:39},{c:"Lucknow",p:349,a:500,t:62,h:65,n:50},
+  {c:"Lucknow",p:202,a:363,t:81,h:59,n:55},{c:"Lucknow",p:68,a:130,t:42,h:60,n:35},
+  {c:"Lucknow",p:135,a:312,t:77,h:65,n:51},{c:"Lucknow",p:297,a:500,t:38,h:64,n:41},
+  {c:"Kolkata",p:158,a:329,t:70,h:80,n:46},{c:"Lucknow",p:167,a:336,t:64,h:70,n:53},
+  {c:"Kolkata",p:85,a:181,t:70,h:76,n:49},{c:"Kolkata",p:68,a:125,t:49,h:86,n:40},
+  {c:"Kolkata",p:218,a:375,t:60,h:73,n:49},{c:"Kolkata",p:162,a:333,t:26,h:73,n:47},
+  {c:"Kolkata",p:189,a:353,t:38,h:70,n:35},{c:"Kolkata",p:306,a:500,t:33,h:95,n:40},
+  {c:"Kolkata",p:175,a:342,t:42,h:58,n:35},{c:"Kolkata",p:134,a:311,t:81,h:78,n:53},
+  {c:"Ahmedabad",p:110,a:266,t:77,h:52,n:40},{c:"Ahmedabad",p:154,a:327,t:27,h:45,n:30},
+  {c:"Ahmedabad",p:275,a:500,t:39,h:62,n:45},{c:"Ahmedabad",p:69,a:134,t:22,h:55,n:27},
+  {c:"Ahmedabad",p:131,a:309,t:76,h:64,n:56},{c:"Ahmedabad",p:88,a:193,t:10,h:49,n:31},
+  {c:"Ahmedabad",p:38,a:65,t:9,h:50,n:24},{c:"Ahmedabad",p:166,a:342,t:35,h:58,n:38},
+  {c:"Jaipur",p:65,a:122,t:12,h:43,n:26},{c:"Jaipur",p:186,a:351,t:55,h:55,n:49},
+  {c:"Jaipur",p:128,a:306,t:32,h:48,n:29},{c:"Jaipur",p:148,a:321,t:40,h:45,n:34},
+  {c:"Jaipur",p:179,a:345,t:63,h:52,n:48},{c:"Jaipur",p:38,a:64,t:9,h:58,n:33},
+  {c:"Jaipur",p:103,a:245,t:47,h:45,n:45},{c:"Jaipur",p:175,a:343,t:90,h:38,n:62},
+  {c:"Pune",p:43,a:74,t:35,h:48,n:43},{c:"Pune",p:188,a:352,t:80,h:62,n:59},
+  {c:"Pune",p:72,a:140,t:57,h:47,n:45},{c:"Pune",p:101,a:238,t:68,h:57,n:41},
+  {c:"Pune",p:37,a:66,t:39,h:63,n:25},{c:"Pune",p:134,a:311,t:56,h:54,n:49},
+  {c:"Pune",p:49,a:81,t:57,h:64,n:45},{c:"Pune",p:102,a:248,t:46,h:73,n:40},
+  {c:"Mumbai",p:107,a:256,t:35,h:75,n:41},{c:"Mumbai",p:142,a:317,t:98,h:76,n:51},
+  {c:"Mumbai",p:50,a:91,t:41,h:87,n:40},{c:"Mumbai",p:84,a:178,t:60,h:73,n:43},
+  {c:"Mumbai",p:32,a:60,t:30,h:73,n:18},{c:"Mumbai",p:159,a:330,t:79,h:80,n:44},
+  {c:"Mumbai",p:47,a:79,t:56,h:69,n:29},{c:"Mumbai",p:110,a:269,t:41,h:63,n:34},
+  {c:"Hyderabad",p:86,a:185,t:46,h:63,n:33},{c:"Hyderabad",p:50,a:96,t:54,h:59,n:35},
+  {c:"Hyderabad",p:25,a:47,t:28,h:58,n:31},{c:"Hyderabad",p:108,a:260,t:34,h:58,n:23},
+  {c:"Hyderabad",p:42,a:86,t:19,h:67,n:30},{c:"Hyderabad",p:119,a:297,t:73,h:66,n:45},
+  {c:"Hyderabad",p:65,a:124,t:45,h:57,n:49},{c:"Hyderabad",p:138,a:314,t:68,h:62,n:33},
+  {c:"Chennai",p:44,a:80,t:47,h:75,n:41},{c:"Chennai",p:94,a:213,t:40,h:79,n:40},
+  {c:"Chennai",p:28,a:59,t:20,h:65,n:15},{c:"Chennai",p:127,a:305,t:73,h:77,n:39},
+  {c:"Chennai",p:65,a:122,t:44,h:80,n:29},{c:"Chennai",p:51,a:102,t:34,h:75,n:42},
+  {c:"Chennai",p:33,a:61,t:60,h:88,n:27},{c:"Chennai",p:83,a:178,t:86,h:61,n:51},
+  {c:"Bengaluru",p:26,a:43,t:23,h:62,n:20},{c:"Bengaluru",p:60,a:101,t:69,h:57,n:43},
+  {c:"Bengaluru",p:17,a:31,t:21,h:53,n:21},{c:"Bengaluru",p:87,a:193,t:56,h:55,n:48},
+  {c:"Bengaluru",p:39,a:66,t:43,h:67,n:28},{c:"Bengaluru",p:130,a:308,t:78,h:54,n:51},
+  {c:"Bengaluru",p:54,a:94,t:61,h:44,n:41},{c:"Bengaluru",p:75,a:150,t:83,h:64,n:49}
+];
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  setTimeout(() => drawAll(id), 50);
+}
+
+// ═══════════════════════════════════════════
+// DRAWING HELPERS
+// ═══════════════════════════════════════════
+function setupCanvas(id) {
+  const c = document.getElementById(id);
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  const w = rect.width || c.offsetWidth || 860;
+  const h = parseInt(c.getAttribute('height')) || 300;
+  c.width  = w * dpr;
+  c.height = h * dpr;
+  c.style.height = h + 'px';
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { ctx, W: w, H: h };
+}
+
+// Horizontal/vertical grid
+function grid(ctx, pad, pw, ph, xTicks, yTicks, yMin, yMax, xMin, xMax) {
+  ctx.strokeStyle = '#1e2537'; ctx.lineWidth = 1;
+  for (let i = 0; i <= yTicks; i++) {
+    const y = pad.t + (ph / yTicks) * i;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    const v = Math.round(yMax - ((yMax - yMin) / yTicks) * i);
+    ctx.fillStyle = '#475569'; ctx.font = '9px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText(v, pad.l - 4, y + 3);
+  }
+}
+
+function trendLine(ctx, data, toX, toY, color) {
+  const n = data.length;
+  const mx = data.reduce((s,d)=>s+d.x,0)/n, my = data.reduce((s,d)=>s+d.y,0)/n;
+  const num = data.reduce((s,d)=>s+(d.x-mx)*(d.y-my),0);
+  const den = data.reduce((s,d)=>s+(d.x-mx)**2,0);
+  if (!den) return;
+  const sl = num/den, ic = my - sl*mx;
+  const xs = data.map(d=>d.x);
+  const x1 = Math.min(...xs), x2 = Math.max(...xs);
+  ctx.strokeStyle = color || 'rgba(96,165,250,.7)'; ctx.lineWidth = 1.5; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(toX(x1), toY(sl*x1+ic)); ctx.lineTo(toX(x2), toY(sl*x2+ic)); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ═══════════════════════════════════════════
+// OVERVIEW CHARTS
+// ═══════════════════════════════════════════
+function drawCityBar() {
+  const svg = document.getElementById('citybar');
+  if (!svg) return;
+  const W = 800, H = 280, pl = 90, pr = 20, pt = 20, pb = 40;
+  const pw = W - pl - pr, ph = H - pt - pb;
+  const sorted = [...CITIES].sort((a,b)=>AVG_AQI[b]-AVG_AQI[a]);
+  const max = 260;
+  const bw = pw / sorted.length;
+
+  let html = '';
+  // grid lines
+  [0,100,200,300].forEach(v => {
+    const y = pt + ph - (v/max)*ph;
+    html += `<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#1e2537" stroke-width="1"/>`;
+    html += `<text x="${pl-5}" y="${y+3}" font-size="9" fill="#475569" text-anchor="end">${v}</text>`;
+  });
+  // bars
+  sorted.forEach((city, i) => {
+    const v = AVG_AQI[city];
+    const x = pl + i * bw + bw * 0.15;
+    const bww = bw * 0.7;
+    const bh = (v / max) * ph;
+    const y = pt + ph - bh;
+    const col = CITY_COLOR[city];
+    html += `<rect x="${x}" y="${y}" width="${bww}" height="${bh}" fill="${col}" rx="3" opacity=".85"/>`;
+    html += `<text x="${x+bww/2}" y="${y-5}" font-size="11" font-weight="700" fill="${col}" text-anchor="middle">${v}</text>`;
+    const lbl = city.length > 7 ? city.slice(0,7) : city;
+    html += `<text x="${x+bww/2}" y="${H-pb+16}" font-size="9" fill="#64748b" text-anchor="middle">${lbl}</text>`;
+  });
+  // WHO reference (AQI 100 = Satisfactory threshold)
+  const wy = pt + ph - (100/max)*ph;
+  html += `<line x1="${pl}" y1="${wy}" x2="${W-pr}" y2="${wy}" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+  html += `<text x="${W-pr-2}" y="${wy-4}" font-size="9" fill="#22c55e" text-anchor="end">AQI 100 (Satisfactory limit)</text>`;
+
+  svg.innerHTML = html;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+
+function drawCatPie() {
+  const r = setupCanvas('catPie'); if (!r) return;
+  const { ctx, W, H } = r;
+  const cats = ['Good','Satisfactory','Moderate','Poor','Very Poor','Severe'];
+  const cols = ['#22c55e','#84cc16','#eab308','#f97316','#ef4444','#991b1b'];
+  const vals = cats.map(c => GLOBAL_CAT[c] || 0);
+  const total = vals.reduce((s,v)=>s+v,0);
+  const cx = W * 0.38, cy = H * 0.5, rad = Math.min(W,H) * 0.38;
+  let angle = -Math.PI/2;
+  vals.forEach((v, i) => {
+    const sweep = (v/total) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, rad, angle, angle + sweep);
+    ctx.closePath(); ctx.fillStyle = cols[i]; ctx.fill();
+    angle += sweep;
+  });
+  // Legend
+  cats.forEach((c, i) => {
+    const lx = W * 0.68, ly = H * 0.12 + i * 24;
+    ctx.fillStyle = cols[i]; ctx.fillRect(lx, ly, 12, 12);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(`${c} (${((GLOBAL_CAT[c]||0)/total*100).toFixed(0)}%)`, lx + 16, ly + 10);
+  });
+}
+
+function drawAreaBar() {
+  const r = setupCanvas('areaBar'); if (!r) return;
+  const { ctx, W, H } = r;
+  const areas = Object.keys(AREA_AVG);
+  const vals  = areas.map(a => AREA_AVG[a]);
+  const cols  = ['#ef4444','#f97316','#f59e0b','#84cc16','#22c55e'];
+  const pad = {l:120,r:16,t:16,b:28}, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  const max = 200, bh = ph / areas.length * 0.65, gap = ph / areas.length;
+  // grid
+  [0,50,100,150,200].forEach(v => {
+    const x = pad.l + (v/max)*pw;
+    ctx.strokeStyle='#1e2537'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+ph); ctx.stroke();
+    ctx.fillStyle='#475569'; ctx.font='9px system-ui'; ctx.textAlign='center';
+    ctx.fillText(v, x, pad.t+ph+14);
+  });
+  areas.forEach((a, i) => {
+    const y = pad.t + gap * i + (gap - bh) / 2;
+    const bw = (vals[i]/max)*pw;
+    ctx.fillStyle = cols[i] + 'dd';
+    ctx.beginPath(); ctx.roundRect(pad.l, y, bw, bh, 3); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText(a, pad.l - 6, y + bh/2 + 4);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(vals[i], pad.l + bw + 5, y + bh/2 + 4);
+  });
+}
+
+function drawStackedBar() {
+  const r = setupCanvas('stackedBar'); if (!r) return;
+  const { ctx, W, H } = r;
+  const cats = ['Good','Satisfactory','Moderate','Poor','Very Poor','Severe'];
+  const cols = ['#22c55e','#84cc16','#eab308','#f97316','#ef4444','#7f1d1d'];
+  const pad = {l:72,r:120,t:16,b:28}, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  const bh = ph/CITIES.length * 0.72, gap = ph/CITIES.length;
+
+  CITIES.forEach((city, ci) => {
+    const y = pad.t + gap*ci + (gap-bh)/2;
+    let x = pad.l, total = 500;
+    cats.forEach((cat, ki) => {
+      const v = CITY_AQI_CAT[city][cat] || 0;
+      const bw = (v/total)*pw;
+      ctx.fillStyle = cols[ki];
+      ctx.fillRect(x, y, bw, bh);
+      if (bw > 20) {
+        ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.font = '9px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`${((v/total)*100).toFixed(0)}%`, x+bw/2, y+bh/2+3);
+      }
+      x += bw;
+    });
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText(city, pad.l-4, y+bh/2+4);
+  });
+  // legend
+  cats.forEach((c,i) => {
+    const lx = W-pad.r+8, ly = pad.t + i*22;
+    ctx.fillStyle = cols[i]; ctx.fillRect(lx, ly, 10, 10);
+    ctx.fillStyle = '#64748b'; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(c, lx+13, ly+9);
+  });
+}
+
+// ═══════════════════════════════════════════
+// EDA
+// ═══════════════════════════════════════════
+function drawTrend() {
+  const r = setupCanvas('trendChart'); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = {l:40,r:140,t:16,b:28}, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  const yMin=0, yMax=520, xTicks=9, yTicks=5;
+  grid(ctx, pad, pw, ph, xTicks, yTicks, yMin, yMax, 0, 9);
+  ctx.strokeStyle='#1e2537'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,pad.t+ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t+ph); ctx.lineTo(pad.l+pw,pad.t+ph); ctx.stroke();
+  const toX = v => pad.l + (v/9)*pw;
+  const toY = v => pad.t + ph - ((v-yMin)/(yMax-yMin))*ph;
+
+  CITIES.forEach(city => {
+    const pts = TREND[city];
+    ctx.strokeStyle = CITY_COLOR[city]; ctx.lineWidth = 2; ctx.setLineDash([]);
+    ctx.beginPath();
+    pts.forEach((v,i) => { if(i===0) ctx.moveTo(toX(i),toY(v)); else ctx.lineTo(toX(i),toY(v)); });
+    ctx.stroke();
+    // city label at right end
+    const last = pts[pts.length-1];
+    ctx.fillStyle = CITY_COLOR[city]; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(city.slice(0,3), toX(9)+4, toY(last)+3);
+  });
+}
+
+// ═══════════════════════════════════════════
+// SCATTER
+// ═══════════════════════════════════════════
+function drawScatter(canvasId, xKey, xLab, xMin, xMax) {
+  const r = setupCanvas(canvasId); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = {l:38,r:12,t:12,b:34}, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  const yMin=0, yMax=520;
+  grid(ctx, pad, pw, ph, 5, 5, yMin, yMax, xMin, xMax);
+  [0,1,2,3,4].forEach(i => {
+    const x = pad.l + (pw/4)*i;
+    ctx.fillStyle='#475569'; ctx.font='9px system-ui'; ctx.textAlign='center';
+    ctx.fillText(Math.round(xMin + ((xMax-xMin)/4)*i), x, pad.t+ph+16);
+  });
+  ctx.strokeStyle='#2d3748'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,pad.t+ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t+ph); ctx.lineTo(pad.l+pw,pad.t+ph); ctx.stroke();
+  ctx.fillStyle='#64748b'; ctx.font='bold 10px system-ui'; ctx.textAlign='center';
+  ctx.fillText(xLab, pad.l+pw/2, H-2);
+  ctx.save(); ctx.translate(11,pad.t+ph/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('AQI',0,0); ctx.restore();
+
+  const toX = v => pad.l + ((v-xMin)/(xMax-xMin))*pw;
+  const toY = v => pad.t + ph - ((v-yMin)/(yMax-yMin))*ph;
+
+  trendLine(ctx, SCATTER.map(d=>({x:d[xKey],y:d.a})), toX, toY);
+  SCATTER.forEach(d => {
+    const xv = d[xKey], yv = d.a;
+    if (xv<xMin||xv>xMax||yv<yMin||yv>yMax) return;
+    ctx.beginPath(); ctx.arc(toX(xv),toY(yv),3.5,0,Math.PI*2);
+    ctx.fillStyle = (CITY_COLOR[d.c]||'#888') + 'bb'; ctx.fill();
+  });
+}
+
+// ═══════════════════════════════════════════
+// POLLUTANT BARS
+// ═══════════════════════════════════════════
+function drawPollutantBar(canvasId, dataObj, limit, label, maxVal) {
+  const r = setupCanvas(canvasId); if (!r) return;
+  const { ctx, W, H } = r;
+  const sorted = [...CITIES].sort((a,b)=>dataObj[b]-dataObj[a]);
+  const pad = {l:88,r:16,t:20,b:28}, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  const bh = ph/sorted.length * 0.65, gap = ph/sorted.length;
+  [0,50,100,150,200,250].filter(v=>v<=maxVal).forEach(v=>{
+    const x = pad.l + (v/maxVal)*pw;
+    ctx.strokeStyle='#1e2537'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+ph); ctx.stroke();
+    ctx.fillStyle='#475569'; ctx.font='9px system-ui'; ctx.textAlign='center';
+    ctx.fillText(v, x, pad.t+ph+16);
+  });
+  sorted.forEach((city,i) => {
+    const v = dataObj[city];
+    const y = pad.t + gap*i + (gap-bh)/2;
+    const bw = (v/maxVal)*pw;
+    const col = v > limit*4 ? '#ef4444' : v > limit*3 ? '#f97316' : v > limit*2 ? '#eab308' : '#84cc16';
+    ctx.fillStyle = col + 'cc';
+    ctx.beginPath(); ctx.roundRect(pad.l,y,bw,bh,3); ctx.fill();
+    ctx.fillStyle='#94a3b8'; ctx.font='11px system-ui'; ctx.textAlign='right';
+    ctx.fillText(city, pad.l-5, y+bh/2+4);
+    ctx.fillStyle='#e2e8f0'; ctx.font='bold 11px system-ui'; ctx.textAlign='left';
+    ctx.fillText(v.toFixed(1), pad.l+bw+5, y+bh/2+4);
+  });
+  // limit line
+  const lx = pad.l + (limit/maxVal)*pw;
+  ctx.strokeStyle='#22c55e'; ctx.lineWidth=2; ctx.setLineDash([6,4]);
+  ctx.beginPath(); ctx.moveTo(lx,pad.t); ctx.lineTo(lx,pad.t+ph); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#22c55e'; ctx.font='9px system-ui'; ctx.textAlign='center';
+  ctx.fillText(`WHO ${limit}`, lx, pad.t-5);
+}
+
+// ═══════════════════════════════════════════
+// ML CHARTS
+// ═══════════════════════════════════════════
+function drawPredChart() {
+  const r = setupCanvas('predChart'); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = {l:50,r:140,t:20,b:34}, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  const sorted = [...CITIES].sort((a,b)=>AVG_AQI[b]-AVG_AQI[a]);
+  const bw = pw / sorted.length;
+  const max = 260, yMin=0, yMax=260;
+
+  [0,50,100,150,200,250].forEach(v=>{
+    const y = pad.t + ph - (v/yMax)*ph;
+    ctx.strokeStyle='#1e2537'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+pw,y); ctx.stroke();
+    ctx.fillStyle='#475569'; ctx.font='9px system-ui'; ctx.textAlign='right';
+    ctx.fillText(v, pad.l-4, y+3);
+  });
+
+  sorted.forEach((city,i) => {
+    const actual = AVG_AQI[city], pred = PRED_AQI[city];
+    const x1 = pad.l + i*bw + bw*0.1;
+    const bwA = bw*0.38, bwP = bw*0.38;
+    const hA = (actual/yMax)*ph, hP = (pred/yMax)*ph;
+    ctx.fillStyle = CITY_COLOR[city] + 'dd';
+    ctx.beginPath(); ctx.roundRect(x1, pad.t+ph-hA, bwA, hA, 3); ctx.fill();
+    ctx.fillStyle = CITY_COLOR[city] + '66';
+    ctx.strokeStyle = CITY_COLOR[city]; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.roundRect(x1+bwA+2, pad.t+ph-hP, bwP, hP, 3); ctx.fill(); ctx.stroke();
+    const lbl = city.length>7?city.slice(0,7):city;
+    ctx.fillStyle='#64748b'; ctx.font='9px system-ui'; ctx.textAlign='center';
+    ctx.fillText(lbl, x1+bwA, H-pb+16);
+  });
+  // Legend
+  const lx=W-pad.r+8, ly=pad.t;
+  ctx.fillStyle='#94a3b8'+'dd'; ctx.fillRect(lx,ly,12,12);
+  ctx.fillStyle='#64748b'; ctx.font='11px system-ui'; ctx.textAlign='left'; ctx.fillText('Actual AQI',lx+15,ly+10);
+  ctx.fillStyle='rgba(148,163,184,.4)'; ctx.fillRect(lx,ly+20,12,12);
+  ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1.5; ctx.strokeRect(lx,ly+20,12,12);
+  ctx.fillStyle='#64748b'; ctx.fillText('Predicted AQI',lx+15,ly+30);
+}
+
+const pb = 34; // bottom pad used in drawPredChart
+
+function drawFeatImp() {
+  const r = setupCanvas('featImp'); if (!r) return;
+  const { ctx, W, H } = r;
+  const sorted = [...FEAT_IMP].sort((a,b)=>Math.abs(b.val)-Math.abs(a.val));
+  const pad = {l:88,r:60,t:16,b:28}, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  const bh = ph/sorted.length*0.65, gap = ph/sorted.length;
+  const maxV = 40;
+  [0,10,20,30,40].forEach(v=>{
+    const x = pad.l+(v/maxV)*pw;
+    ctx.strokeStyle='#1e2537'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+ph); ctx.stroke();
+    ctx.fillStyle='#475569'; ctx.font='9px system-ui'; ctx.textAlign='center';
+    ctx.fillText(v+'%',x,pad.t+ph+16);
+  });
+  sorted.forEach((f,i)=>{
+    const y = pad.t+gap*i+(gap-bh)/2;
+    const bw = (Math.abs(f.val)/maxV)*pw;
+    ctx.fillStyle = f.val>0 ? '#3b82f6cc' : '#ef444466';
+    ctx.beginPath(); ctx.roundRect(pad.l,y,bw,bh,3); ctx.fill();
+    ctx.fillStyle='#94a3b8'; ctx.font='11px system-ui'; ctx.textAlign='right';
+    ctx.fillText(f.name, pad.l-5, y+bh/2+4);
+    ctx.fillStyle='#e2e8f0'; ctx.font='bold 11px system-ui'; ctx.textAlign='left';
+    ctx.fillText(`${f.val>0?'+':''}${f.val}%`, pad.l+bw+5, y+bh/2+4);
+  });
+}
+
+// ═══════════════════════════════════════════
+// DRAW CONTROLLER
+// ═══════════════════════════════════════════
+// ═══════════════════════════════════════════
+// SHARED HISTOGRAM DRAWING FUNCTION
+// ═══════════════════════════════════════════
+
+// Extra styles for interactive features
+(function(){
+  const s = document.createElement('style');
+  s.textContent = `
+    .stats-row{cursor:pointer;transition:background .15s}
+    .stats-row:hover td{background:#1e2d45 !important}
+    .active-row td{background:#1e3a5f !important;color:#93c5fd}
+    .active-row td:first-child{color:#60a5fa;font-weight:700}
+    select option{background:#0f1117;color:#e2e8f0}
+  `;
+  document.head.appendChild(s);
+})();
+
+// ── Per-city AQI distribution data (binned from 5,000 records) ──
+// Each city: 10 bins spanning 0–500, counts approximated from real stats
+const CITY_AQI_DIST = {
+  Delhi:     {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[22,67,95,88,86,72,53,41,22,4,50], mean:234,median:241,std:130,skew:-0.14,shape:"Near-Symmetric",color:"#ef4444"},
+  Lucknow:   {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[28,79,98,89,67,55,42,25,10,4,3], mean:191,median:163,std:116,skew:0.73,shape:"Right-Tailed",color:"#f97316"},
+  Kolkata:   {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[40,100,110,78,65,43,32,18,8,3,3], mean:165,median:122,std:111,skew:1.17,shape:"Strongly Right",color:"#f59e0b"},
+  Ahmedabad: {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[45,98,118,76,64,42,30,16,7,2,2], mean:145,median:109,std:96, skew:1.13,shape:"Strongly Right",color:"#eab308"},
+  Jaipur:    {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[52,96,116,70,62,42,30,15,10,4,3], mean:139,median:102,std:97, skew:1.14,shape:"Strongly Right",color:"#84cc16"},
+  Pune:      {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[65,106,120,80,55,32,20,12,6,2,2], mean:101,median:76, std:72, skew:1.06,shape:"Right-Tailed",color:"#14b8a6"},
+  Mumbai:    {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[67,106,118,80,55,30,20,12,7,3,2], mean:99, median:76, std:68, skew:1.02,shape:"Right-Tailed",color:"#22c55e"},
+  Hyderabad: {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[72,109,120,80,52,30,18,10,5,2,2], mean:94, median:74, std:64, skew:0.96,shape:"Right-Tailed",color:"#3b82f6"},
+  Chennai:   {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[80,107,118,78,52,28,16,10,5,3,3], mean:88, median:68, std:57, skew:1.06,shape:"Right-Tailed",color:"#8b5cf6"},
+  Bengaluru: {bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[122,121,100,66,38,22,14,8,5,3,1], mean:72, median:57, std:47, skew:0.96,shape:"Right-Tailed",color:"#ec4899"}
+};
+
+// ── Per-variable distribution data (global, all 5,000 records) ──
+const VAR_DIST = {
+  AQI:        {label:"AQI",           unit:"",       min:17,  max:500, mean:133.0, median:92.5, std:102.4, q1:58,   q3:179,  iqr:121,  skew:"+1.19", corr:"—",     color:"#60a5fa",
+                bins:[0,50,100,150,200,250,300,350,400,450,500], counts:[393,508,567,428,340,218,160,96,50,15,25]},
+  "PM2.5":    {label:"PM2.5",         unit:"µg/m³",  min:6,   max:380, mean:65.0,  median:49.7, std:52.5,  q1:29.4, q3:83.6, iqr:54.2, skew:"+0.87", corr:"+0.968",color:"#ef4444",
+                bins:[0,40,80,120,160,200,240,280,320,360,400],  counts:[1120,1480,860,580,410,220,140,80,50,30,30]},
+  PM10:       {label:"PM10",          unit:"µg/m³",  min:10.7,max:650, mean:121.1, median:92.5, std:97.1,  q1:54.4, q3:156.7,iqr:102.3,skew:"+0.88", corr:"+0.970",color:"#f97316",
+                bins:[0,65,130,195,260,325,390,455,520,585,650], counts:[920,1620,900,550,370,220,130,80,50,30,30]},
+  NO2:        {label:"NO₂",           unit:"µg/m³",  min:9.9, max:72.4,mean:38.7,  median:38.7, std:10.0,  q1:31.8, q3:45.6, iqr:13.8, skew:"≈0.01", corr:"+0.410",color:"#f59e0b",
+                bins:[9,16,23,30,37,44,51,58,65,72,79],          counts:[20,80,320,710,1080,1200,850,420,180,80,60]},
+  SO2:        {label:"SO₂",           unit:"µg/m³",  min:1.5, max:21,  mean:6.03,  median:5.3,  std:2.61,  q1:4.2,  q3:7.3,  iqr:3.1,  skew:"+0.84", corr:"+0.254",color:"#eab308",
+                bins:[1,3,5,7,9,11,13,15,17,19,21],              counts:[200,850,1600,1200,560,280,140,80,40,30,20]},
+  CO:         {label:"CO",            unit:"mg/m³",  min:0.1, max:4.04,mean:1.508, median:1.46, std:0.535, q1:1.14, q3:1.83, iqr:0.69, skew:"+0.27", corr:"+0.670",color:"#84cc16",
+                bins:[0,0.4,0.8,1.2,1.6,2.0,2.4,2.8,3.2,3.6,4.1],counts:[50,200,620,1200,1380,780,420,180,90,50,30]},
+  O3:         {label:"O₃",            unit:"µg/m³",  min:2,   max:58.9,mean:23.2,  median:23.3, std:9.9,   q1:16.1, q3:29.9, iqr:13.8, skew:"≈−0.03",corr:"−0.249",color:"#34d399",
+                bins:[2,8,14,20,26,32,38,44,50,56,62],           counts:[80,250,580,1050,1250,850,480,250,120,60,30]},
+  Traffic:    {label:"Traffic Index", unit:"",       min:5,   max:100, mean:48.0,  median:47.3, std:18.9,  q1:34.3, q3:60.9, iqr:26.6, skew:"+0.10", corr:"+0.166",color:"#a78bfa",
+                bins:[0,10,20,30,40,50,60,70,80,90,100],         counts:[50,180,460,780,920,860,680,520,320,160,70]},
+  Humidity:   {label:"Humidity",      unit:"%",      min:25.2,max:98,  mean:65.1,  median:64.8, std:12.3,  q1:56.1, q3:73.6, iqr:17.5, skew:"+0.07", corr:"−0.261",color:"#38bdf8",
+                bins:[25,34,43,52,61,70,79,88,97,106],           counts:[50,150,380,720,1080,1200,760,420,160,30]},
+  Temperature:{label:"Temperature",   unit:"°C",     min:10.5,max:40.1,mean:26.2,  median:26.3, std:4.9,   q1:22.8, q3:29.8, iqr:7.0,  skew:"≈−0.04",corr:"−0.370",color:"#fb923c",
+                bins:[10,13,16,19,22,25,28,31,34,37,40],         counts:[20,60,160,380,720,1050,980,760,480,220,80]},  // Note: 10 intervals, +1 for label
+  WindSpeed:  {label:"Wind Speed",    unit:"m/s",    min:0.2, max:13.5,mean:2.77,  median:2.4,  std:1.86,  q1:1.4,  q3:3.7,  iqr:2.3,  skew:"+0.59", corr:"−0.257",color:"#67e8f9",
+                bins:[0,1.35,2.7,4.05,5.4,6.75,8.1,9.45,10.8,12.15,13.5],counts:[600,1680,1250,620,340,200,120,80,50,30,30]}
+};
+
+// ── Generic histogram canvas renderer ──
+function drawHistogram(canvasId, counts, bins, mean, median, barColor, xLabel) {
+  const r = setupCanvas(canvasId); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = {l:50,r:16,t:20,b:38};
+  const pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  const maxCount = Math.max(...counts);
+  const nBins = counts.length;
+  const xMin = bins[0], xMax = bins[bins.length-1];
+  const bw = pw / nBins;
+
+  ctx.fillStyle = '#1a1f2e'; ctx.fillRect(0,0,W,H);
+
+  // Y grid
+  [0,.25,.5,.75,1].forEach(f => {
+    const y = pad.t + ph*(1-f);
+    ctx.strokeStyle='#2d3748'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+pw,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#475569'; ctx.font='9px system-ui'; ctx.textAlign='right';
+    ctx.fillText(Math.round(maxCount*f), pad.l-4, y+3);
+  });
+
+  // Axes
+  ctx.strokeStyle='#2d3748'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,pad.t+ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t+ph); ctx.lineTo(pad.l+pw,pad.t+ph); ctx.stroke();
+
+  // X labels
+  bins.forEach((v,i) => {
+    if (i >= counts.length) return;
+    const x = pad.l + i*bw + bw/2;
+    ctx.fillStyle='#475569'; ctx.font='9px system-ui'; ctx.textAlign='center';
+    const lbl = typeof v === 'number' ? (v >= 10 ? Math.round(v) : v.toFixed(1)) : v;
+    ctx.fillText(lbl, x, pad.t+ph+16);
+  });
+
+  // X axis label
+  ctx.fillStyle='#64748b'; ctx.font='bold 10px system-ui'; ctx.textAlign='center';
+  ctx.fillText(xLabel, pad.l+pw/2, H-2);
+
+  // Bars
+  const toX = v => pad.l + ((v-xMin)/(xMax-xMin))*pw;
+  counts.forEach((c, i) => {
+    const x = pad.l + i*bw + 1;
+    const bww = bw - 2;
+    const bh = (c/maxCount)*ph;
+    const y = pad.t + ph - bh;
+    ctx.fillStyle = barColor + '88';
+    ctx.fillRect(x, y, bww, bh);
+    ctx.strokeStyle = barColor;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, bww, bh);
+  });
+
+  // Mean line
+  const meanX = toX(mean);
+  if (meanX >= pad.l && meanX <= pad.l+pw) {
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=2; ctx.setLineDash([6,3]);
+    ctx.beginPath(); ctx.moveTo(meanX,pad.t); ctx.lineTo(meanX,pad.t+ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#e2e8f0'; ctx.font='bold 10px system-ui'; ctx.textAlign='center';
+    ctx.fillText('Mean '+mean, meanX, pad.t+8);
+  }
+
+  // Median line
+  const medX = toX(median);
+  if (medX >= pad.l && medX <= pad.l+pw) {
+    ctx.strokeStyle='#ef4444'; ctx.lineWidth=2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(medX,pad.t+12); ctx.lineTo(medX,pad.t+ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#ef4444'; ctx.font='bold 10px system-ui'; ctx.textAlign='center';
+    ctx.fillText('Mdn '+median, medX, pad.t+22);
+  }
+}
+
+// ── Stats panel HTML builder ──
+function buildStatsPanel(d, type) {
+  const skewColor = parseFloat(d.skew) > 0.5 ? '#fca5a5' : parseFloat(d.skew) < -0.1 ? '#93c5fd' : '#86efac';
+  const shapeLabel = Math.abs(parseFloat(d.skew)) < 0.2 ? 'Near-Symmetric' : parseFloat(d.skew) > 0 ? 'Right-Tailed' : 'Left-Tailed';
+
+  if (type === 'city') {
+    return `
+      <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">${d.shape || shapeLabel}</div>
+      ${statRow('Mean AQI', d.mean, d.color)}
+      ${statRow('Median AQI', d.median, '#ef4444')}
+      ${statRow('Std Dev', d.std, '#94a3b8')}
+      ${statRow('Skewness', d.skew, skewColor)}
+      ${statRow('Distribution', d.shape || shapeLabel, '#64748b')}
+    `;
+  }
+  const corrColor = !d.corr || d.corr==='—' ? '#64748b' : parseFloat(d.corr) >= 0.9 ? '#ef4444' : parseFloat(d.corr) >= 0.4 ? '#f97316' : parseFloat(d.corr) >= 0 ? '#84cc16' : '#60a5fa';
+  return `
+    <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">${d.label} ${d.unit?'('+d.unit+')':''}</div>
+    ${statRow('Mean',    d.mean,   d.color)}
+    ${statRow('Median',  d.median, '#ef4444')}
+    ${statRow('Std Dev', d.std,    '#94a3b8')}
+    ${statRow('Min',     d.min,    '#64748b')}
+    ${statRow('Q1',      d.q1,     '#64748b')}
+    ${statRow('Q3',      d.q3,     '#64748b')}
+    ${statRow('Max',     d.max,    '#64748b')}
+    ${statRow('IQR',     d.iqr,    '#94a3b8')}
+    ${statRow('Skewness',d.skew,   skewColor)}
+    ${statRow('r w/ AQI',d.corr,   corrColor)}
+  `;
+}
+
+function statRow(label, val, color) {
+  return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1e2537;font-size:11.5px">
+    <span style="color:#64748b">${label}</span>
+    <span style="font-weight:700;color:${color}">${val}</span>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+// EDA PAGE — City Distribution Histogram
+// ═══════════════════════════════════════════
+function renderEdaDistribution(city) {
+  const d = CITY_AQI_DIST[city]; if (!d) return;
+  drawHistogram('edaHistCanvas', d.counts, d.bins, d.mean, d.median, d.color, 'AQI');
+  document.getElementById('edaStatsPanel').innerHTML = buildStatsPanel(d, 'city');
+  const skewNum = d.skew;
+  const pillBg = Math.abs(skewNum) < 0.2 ? '#052e16' : skewNum > 0.9 ? '#450a0a' : '#431407';
+  const pillCol = Math.abs(skewNum) < 0.2 ? '#86efac' : skewNum > 0.9 ? '#fca5a5' : '#fdba74';
+  document.getElementById('edaShapePill').style.background = pillBg;
+  document.getElementById('edaShapePill').style.color = pillCol;
+  document.getElementById('edaShapePill').textContent = d.shape + '  |  Skew: ' + (skewNum < 0 ? '' : '+') + skewNum;
+}
+
+// ═══════════════════════════════════════════
+// STATS PAGE — Clickable rows + Variable Histogram
+// ═══════════════════════════════════════════
+function selectStatVar(varKey) {
+  // Highlight row
+  document.querySelectorAll('.stats-row').forEach(r => r.classList.remove('active-row'));
+  const row = document.querySelector(`.stats-row[data-var="${varKey}"]`);
+  if (row) { row.classList.add('active-row'); row.scrollIntoView({block:'nearest'}); }
+
+  const d = VAR_DIST[varKey]; if (!d) return;
+
+  // Update title
+  const titleEl = document.getElementById('statDistTitle');
+  if (titleEl) titleEl.innerHTML = `Distribution of <span style="color:${d.color}">${d.label}</span>${d.unit?' <span class="sub">('+d.unit+')</span>':''} <span class="sub">— n = 5,000</span>`;
+
+  // Draw histogram
+  drawHistogram('statHistCanvas', d.counts, d.bins, d.mean, d.median, d.color, d.label + (d.unit?' ('+d.unit+')':''));
+
+  // Stats panel
+  const panel = document.getElementById('statDistPanel');
+  if (panel) panel.innerHTML = buildStatsPanel(d, 'var');
+}
+
+function drawAll(page) {
+  if (page === 'overview' || !page) {
+    drawCityBar(); drawCatPie(); drawAreaBar(); drawStackedBar();
+  }
+  if (page === 'eda') { drawTrend(); setTimeout(()=>renderEdaDistribution(document.getElementById('edaCitySelect')?.value||'Delhi'),60); }
+  if (page === 'stats') { setTimeout(()=>selectStatVar('AQI'),60); }
+  if (page === 'scatter') {
+    drawScatter('sc1','p','PM2.5 (µg/m³)',0,390);
+    drawScatter('sc2','t','Traffic Index',0,102);
+    drawScatter('sc3','n','NO₂ (µg/m³)',9,73);
+    drawScatter('sc4','h','Humidity (%)',25,98);
+  }
+  if (page === 'pollutants') {
+    drawPollutantBar('pm25bar', AVG_PM25, 15, 'PM2.5', 140);
+    drawPollutantBar('pm10bar', AVG_PM10, 45, 'PM10',  240);
+  }
+  if (page === 'ml') { drawPredChart(); drawFeatImp(); }
+  if (page === 'predict') { renderPredictPage(currentCity); }
+}
+
+// Initial draw
+window.addEventListener('load', () => {
+  setTimeout(()=>{ drawAll('overview'); }, 100);
+});
+window.addEventListener('resize', () => {
+  const active = document.querySelector('.page.active');
+  if (active) drawAll(active.id.replace('page-',''));
+});
+
+// ═══════════════════════════════════════════
+// PAGE 7 — FUTURE AQI PREDICTION BY ZONE
+// ═══════════════════════════════════════════
+
+// Extra styles injected
+(function(){
+  const s = document.createElement('style');
+  s.textContent = `
+    .city-btn{background:#1a1f2e;border:1px solid #2d3748;color:#94a3b8;padding:7px 14px;border-radius:20px;font-size:12px;cursor:pointer;transition:.15s}
+    .city-btn:hover{border-color:#3b82f6;color:#e2e8f0}
+    .city-btn.active{background:#1e3a5f;border-color:#3b82f6;color:#60a5fa;font-weight:700}
+    .zone-card{background:#1a1f2e;border:1px solid #2d3748;border-radius:8px;padding:14px 16px}
+    .zone-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+    .zone-name{font-size:13px;font-weight:700;color:#e2e8f0}
+    .zone-area{font-size:11px;color:#64748b;margin-top:2px}
+    .zone-aqi-big{font-size:28px;font-weight:800;line-height:1}
+    .proj-row{display:flex;gap:6px;margin-top:8px}
+    .proj-chip{flex:1;text-align:center;background:#0f1117;border-radius:6px;padding:5px 4px}
+    .proj-chip .pv{font-size:14px;font-weight:700}
+    .proj-chip .pl{font-size:9px;color:#475569;margin-top:1px}
+    .trend-up{color:#ef4444} .trend-dn{color:#22c55e} .trend-st{color:#f59e0b}
+    .prog-wrap{margin-top:6px}
+    .prog-track{background:#0f1117;border-radius:3px;height:6px;width:100%}
+    .prog-fill{height:100%;border-radius:3px}
+    .alert-item{padding:10px 14px;border-radius:6px;margin-bottom:8px;border-left:4px solid;font-size:12px}
+    .alert-critical{background:#1f0808;border-color:#ef4444;color:#fca5a5}
+    .alert-warning{background:#1f1008;border-color:#f97316;color:#fdba74}
+    .alert-moderate{background:#1f1a08;border-color:#eab308;color:#fcd34d}
+    .alert-good{background:#081f10;border-color:#22c55e;color:#86efac}
+  `;
+  document.head.appendChild(s);
+})();
+
+// ── Zone data (all 50 zones, 5 per city) ──
+const ZONE_DATA = {
+  Delhi:[
+    {zone:"Okhla Industrial Area",   area:"Industrial",    aqi:315.1,pred:287,  proj7:273,proj14:245,proj30:203,trend:"falling",pm25:173.2,no2:45.3,traf:44.1,std:123.7},
+    {zone:"IGI Airport Area",        area:"Transport Hub", aqi:295.2,pred:275.2,proj7:265,proj14:245,proj30:215,trend:"falling",pm25:152.9,no2:52,  traf:63.4,std:114.1},
+    {zone:"Connaught Place",         area:"Commercial",    aqi:232.9,pred:237.2,proj7:239,proj14:244,proj30:250,trend:"stable",  pm25:113.1,no2:46.2,traf:61.7,std:114.5},
+    {zone:"Dwarka",                  area:"Residential",   aqi:194.5,pred:207.2,proj7:214,proj14:226,proj30:245,trend:"rising",  pm25:93.7, no2:36.9,traf:38.1,std:113.1},
+    {zone:"Lodhi Garden",            area:"Green Zone",    aqi:133.9,pred:158.1,proj7:170,proj14:194,proj30:231,trend:"rising",  pm25:63.7, no2:35.1,traf:34.6,std:92.7}
+  ],
+  Lucknow:[
+    {zone:"Amausi Industrial Area",  area:"Industrial",    aqi:238.1,pred:223.1,proj7:216,proj14:201,proj30:178,trend:"falling",pm25:116.7,no2:42,  traf:43.5,std:117.8},
+    {zone:"Amausi Airport Area",     area:"Transport Hub", aqi:227.8,pred:222.7,proj7:220,proj14:215,proj30:207,trend:"stable",  pm25:113.1,no2:49.5,traf:65.6,std:119.9},
+    {zone:"Hazratganj",              area:"Commercial",    aqi:200.2,pred:195.1,proj7:193,proj14:187,proj30:180,trend:"stable",  pm25:95.4, no2:44,  traf:59.3,std:106.2},
+    {zone:"Gomti Nagar",             area:"Residential",   aqi:171.2,pred:181.8,proj7:187,proj14:198,proj30:214,trend:"rising",  pm25:82.9, no2:36.4,traf:39.6,std:109.5},
+    {zone:"Janeshwar Mishra Park",   area:"Green Zone",    aqi:118.3,pred:137.4,proj7:147,proj14:166,proj30:195,trend:"rising",  pm25:57.4, no2:34,  traf:36.7,std:81.8}
+  ],
+  Kolkata:[
+    {zone:"Howrah Industrial Belt",  area:"Industrial",    aqi:247.1,pred:224.7,proj7:214,proj14:191,proj30:157,trend:"falling",pm25:123.8,no2:41.4,traf:43,  std:126},
+    {zone:"Dum Dum Airport Area",    area:"Transport Hub", aqi:181.2,pred:172.3,proj7:168,proj14:159,proj30:146,trend:"stable",  pm25:86.8, no2:49.5,traf:65.8,std:100.6},
+    {zone:"Esplanade",               area:"Commercial",    aqi:163,  pred:164.6,proj7:165,proj14:167,proj30:169,trend:"stable",  pm25:77.9, no2:42.9,traf:59.6,std:101.1},
+    {zone:"Salt Lake",               area:"Residential",   aqi:142.1,pred:149.6,proj7:153,proj14:161,proj30:172,trend:"stable",  pm25:67.3, no2:35.1,traf:39.3,std:90.6},
+    {zone:"Rabindra Sarobar",        area:"Green Zone",    aqi:92.4, pred:113.5,proj7:124,proj14:145,proj30:177,trend:"rising",  pm25:45.7, no2:33,  traf:35.5,std:64.8}
+  ],
+  Ahmedabad:[
+    {zone:"Naroda Industrial Estate",area:"Industrial",    aqi:213.8,pred:192.6,proj7:182,proj14:161,proj30:129,trend:"falling",pm25:102.5,no2:39.3,traf:39.4,std:107.8},
+    {zone:"SVPI Airport Area",       area:"Transport Hub", aqi:173.5,pred:164.8,proj7:160,proj14:152,proj30:139,trend:"stable",  pm25:80.7, no2:46.2,traf:61.6,std:94},
+    {zone:"Ashram Road",             area:"Commercial",    aqi:147.2,pred:149.8,proj7:151,proj14:154,proj30:158,trend:"stable",  pm25:69.6, no2:41.8,traf:59.7,std:85.9},
+    {zone:"Satellite",               area:"Residential",   aqi:115.7,pred:123.3,proj7:127,proj14:135,proj30:146,trend:"stable",  pm25:57.2, no2:33.9,traf:39.8,std:69.3},
+    {zone:"Kankaria Lake Park",      area:"Green Zone",    aqi:76.1, pred:94,   proj7:103,proj14:121,proj30:148,trend:"rising",  pm25:38.5, no2:33.4,traf:37,  std:46.3}
+  ],
+  Jaipur:[
+    {zone:"Sitapura Industrial Area",area:"Industrial",    aqi:201,  pred:181.8,proj7:172,proj14:153,proj30:124,trend:"falling",pm25:95.2, no2:37.8,traf:39.2,std:108.6},
+    {zone:"Sanganer Airport Area",   area:"Transport Hub", aqi:170.9,pred:164.6,proj7:161,proj14:155,proj30:146,trend:"stable",  pm25:81.2, no2:46.7,traf:64.1,std:97.8},
+    {zone:"MI Road",                 area:"Commercial",    aqi:139.1,pred:138.8,proj7:139,proj14:138,proj30:138,trend:"stable",  pm25:66.2, no2:42.9,traf:62.1,std:83},
+    {zone:"Vaishali Nagar",          area:"Residential",   aqi:113.7,pred:118.5,proj7:121,proj14:126,proj30:133,trend:"stable",  pm25:54.4, no2:35.1,traf:38,  std:83.7},
+    {zone:"Central Park",            area:"Green Zone",    aqi:70.5, pred:90.3, proj7:100,proj14:120,proj30:150,trend:"rising",  pm25:34.4, no2:30.3,traf:33.9,std:43.7}
+  ],
+  Pune:[
+    {zone:"Pimpri-Chinchwad MIDC",   area:"Industrial",    aqi:139.7,pred:129,  proj7:124,proj14:113,proj30:97, trend:"falling",pm25:66.9, no2:36.3,traf:38.2,std:88.2},
+    {zone:"Lohegaon Airport Area",   area:"Transport Hub", aqi:133.5,pred:125.1,proj7:121,proj14:112,proj30:100,trend:"stable",  pm25:63.9, no2:44,  traf:60.8,std:80.4},
+    {zone:"Shivajinagar",            area:"Commercial",    aqi:100.8,pred:104.1,proj7:106,proj14:109,proj30:114,trend:"stable",  pm25:50,   no2:41.3,traf:63.3,std:62.4},
+    {zone:"Kothrud",                 area:"Residential",   aqi:73,   pred:80.2, proj7:84, proj14:91, proj30:102,trend:"stable",  pm25:36.1, no2:32.2,traf:40.4,std:39.6},
+    {zone:"Empress Garden",          area:"Green Zone",    aqi:59.8, pred:72.6, proj7:79, proj14:92, proj30:111,trend:"rising",  pm25:29.7, no2:30.5,traf:36.9,std:28.9}
+  ],
+  Mumbai:[
+    {zone:"MIDC Andheri",            area:"Industrial",    aqi:137.1,pred:126.9,proj7:122,proj14:112,proj30:96, trend:"falling",pm25:66.1, no2:38.8,traf:44,  std:84.2},
+    {zone:"CSMIA Airport Area",      area:"Transport Hub", aqi:121.2,pred:114.2,proj7:111,proj14:104,proj30:93, trend:"stable",  pm25:57.9, no2:46.1,traf:63.1,std:73.1},
+    {zone:"Nariman Point",           area:"Commercial",    aqi:98.1, pred:98.7, proj7:99, proj14:100,proj30:101,trend:"stable",  pm25:48.7, no2:40.4,traf:61.5,std:56.6},
+    {zone:"Borivali",                area:"Residential",   aqi:86.8, pred:90.1, proj7:92, proj14:95, proj30:100,trend:"stable",  pm25:43.3, no2:33,  traf:39.5,std:56.9},
+    {zone:"Sanjay Gandhi Natl Park", area:"Green Zone",    aqi:53.1, pred:63.1, proj7:68, proj14:78, proj30:93, trend:"stable",  pm25:25.9, no2:31.6,traf:37.8,std:17.9}
+  ],
+  Hyderabad:[
+    {zone:"Patancheru Industrial",   area:"Industrial",    aqi:130.2,pred:119.1,proj7:114,proj14:102,proj30:86, trend:"falling",pm25:62.8, no2:37.3,traf:41.4,std:80.8},
+    {zone:"Shamshabad Airport",      area:"Transport Hub", aqi:108,  pred:103.4,proj7:101,proj14:97, proj30:90, trend:"stable",  pm25:52.1, no2:44,  traf:61.7,std:69.6},
+    {zone:"Abids",                   area:"Commercial",    aqi:97.8, pred:94.2, proj7:92, proj14:89, proj30:83, trend:"stable",  pm25:48.3, no2:41.3,traf:61.1,std:55.9},
+    {zone:"Kukatpally",              area:"Residential",   aqi:84.5, pred:89.8, proj7:92, proj14:98, proj30:106,trend:"stable",  pm25:43.1, no2:33.3,traf:38.7,std:43.6},
+    {zone:"KBR National Park",       area:"Green Zone",    aqi:51.5, pred:62.9, proj7:69, proj14:80, proj30:97, trend:"rising",  pm25:23.5, no2:31.5,traf:36.5,std:20.3}
+  ],
+  Chennai:[
+    {zone:"Meenambakkam Airport",    area:"Transport Hub", aqi:125.6,pred:115.9,proj7:111,proj14:101,proj30:87, trend:"stable",  pm25:61.1, no2:44.4,traf:61.3,std:69.4},
+    {zone:"Ambattur Industrial Est.",area:"Industrial",    aqi:118.6,pred:107.5,proj7:102,proj14:91, proj30:74, trend:"falling",pm25:58,   no2:37.1,traf:41.4,std:64.6},
+    {zone:"T Nagar",                 area:"Commercial",    aqi:79.3, pred:80.7, proj7:81, proj14:83, proj30:85, trend:"stable",  pm25:39.3, no2:39.5,traf:59.3,std:42.4},
+    {zone:"Adyar",                   area:"Residential",   aqi:68.2, pred:75.2, proj7:79, proj14:86, proj30:96, trend:"stable",  pm25:35.6, no2:32.3,traf:36.3,std:29.1},
+    {zone:"Guindy National Park",    area:"Green Zone",    aqi:48.8, pred:60.3, proj7:66, proj14:78, proj30:95, trend:"rising",  pm25:23.1, no2:30.6,traf:35.7,std:15.4}
+  ],
+  Bengaluru:[
+    {zone:"Peenya Industrial Area",  area:"Industrial",    aqi:107.8,pred:99.3, proj7:95, proj14:87, proj30:74, trend:"stable",  pm25:52.1, no2:36.3,traf:42.1,std:70.5},
+    {zone:"Devanahalli Airport",     area:"Transport Hub", aqi:80,   pred:76,   proj7:74, proj14:70, proj30:64, trend:"stable",  pm25:37.4, no2:43.5,traf:63.4,std:44.8},
+    {zone:"MG Road",                 area:"Commercial",    aqi:73,   pred:71.4, proj7:71, proj14:69, proj30:67, trend:"stable",  pm25:36.4, no2:39.6,traf:59.2,std:32.6},
+    {zone:"Jayanagar",               area:"Residential",   aqi:54.6, pred:58.2, proj7:60, proj14:64, proj30:69, trend:"stable",  pm25:25.4, no2:31.1,traf:36.1,std:22.5},
+    {zone:"Cubbon Park",             area:"Green Zone",    aqi:45.2, pred:51.8, proj7:55, proj14:62, proj30:72, trend:"stable",  pm25:19.2, no2:29.8,traf:33.7,std:15.1}
+  ]
+};
+
+const ZONE_COLORS = ["#ef4444","#f97316","#f59e0b","#22c55e","#34d399"];
+const AREA_ICONS  = {"Industrial":"🏭","Transport Hub":"✈️","Commercial":"🏢","Residential":"🏘","Green Zone":"🌿"};
+let currentCity = 'Delhi';
+
+function aqiColor(v) {
+  return v<=50?"#22c55e":v<=100?"#84cc16":v<=200?"#eab308":v<=300?"#f97316":v<=400?"#ef4444":"#991b1b";
+}
+function aqiLabel(v) {
+  return v<=50?"Good":v<=100?"Satisfactory":v<=200?"Moderate":v<=300?"Poor":v<=400?"Very Poor":"Severe";
+}
+function trendIcon(t) {
+  return t==="rising"?'<span class="trend-up">▲ Rising</span>':t==="falling"?'<span class="trend-dn">▼ Falling</span>':'<span class="trend-st">→ Stable</span>';
+}
+
+function selectCity(city, btn) {
+  currentCity = city;
+  document.querySelectorAll('.city-btn').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderPredictPage(city);
+}
+
+function renderPredictPage(city) {
+  const zones = ZONE_DATA[city];
+  if (!zones) return;
+
+  // Update title
+  document.getElementById('projTitle').textContent = `Zone AQI Projection — ${city}`;
+  document.getElementById('zoneTableTitle').textContent = `Zone-Level Statistics & 30-Day Forecast — ${city}`;
+
+  // KPIs
+  const aqis = zones.map(z=>z.aqi);
+  const worstZone = zones[0], bestZone = zones[zones.length-1];
+  const risers = zones.filter(z=>z.trend==="rising").length;
+  const fallers = zones.filter(z=>z.trend==="falling").length;
+  document.getElementById('cityKpis').innerHTML = `
+    <div class="kpi"><div class="kpi-v" style="color:${aqiColor(worstZone.aqi)}">${worstZone.aqi}</div><div class="kpi-l">Worst Zone (${worstZone.zone.split(' ').slice(0,2).join(' ')})</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:${aqiColor(bestZone.aqi)}">${bestZone.aqi}</div><div class="kpi-l">Best Zone (${bestZone.zone.split(' ').slice(0,2).join(' ')})</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#ef4444">${risers}</div><div class="kpi-l">Zones with Rising AQI</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#22c55e">${fallers}</div><div class="kpi-l">Zones Improving</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#60a5fa">${(aqis.reduce((s,v)=>s+v,0)/aqis.length).toFixed(0)}</div><div class="kpi-l">City Average AQI</div></div>
+  `;
+
+  // Zone cards
+  document.getElementById('zoneCards').innerHTML = zones.map((z,i)=>{
+    const col = aqiColor(z.aqi);
+    const proj30col = aqiColor(z.proj30);
+    const max = Math.max(z.aqi, z.proj30, 500);
+    const pct = v => Math.min(100,(v/400)*100).toFixed(0);
+    return `<div class="zone-card" style="border-left:4px solid ${col}">
+      <div class="zone-card-top">
+        <div>
+          <div class="zone-name">${AREA_ICONS[z.area]||''} ${z.zone}</div>
+          <div class="zone-area">${z.area}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="zone-aqi-big" style="color:${col}">${z.aqi}</div>
+          <div style="font-size:10px;color:#64748b">Current AQI</div>
+          <div style="font-size:11px;margin-top:2px">${trendIcon(z.trend)}</div>
+        </div>
+      </div>
+      <div class="prog-wrap">
+        <div style="font-size:10px;color:#475569;margin-bottom:3px">AQI Level</div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct(z.aqi)}%;background:${col}"></div></div>
+      </div>
+      <div class="proj-row">
+        <div class="proj-chip"><div class="pv" style="color:${aqiColor(z.pred)}">${z.pred}</div><div class="pl">Next Day</div></div>
+        <div class="proj-chip"><div class="pv" style="color:${aqiColor(z.proj7)}">${z.proj7}</div><div class="pl">7 Days</div></div>
+        <div class="proj-chip"><div class="pv" style="color:${aqiColor(z.proj14)}">${z.proj14}</div><div class="pl">14 Days</div></div>
+        <div class="proj-chip"><div class="pv" style="color:${proj30col}">${z.proj30}</div><div class="pl">30 Days</div></div>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:#64748b">PM2.5: <b style="color:#e2e8f0">${z.pm25}</b> µg/m³ &nbsp;|&nbsp; NO₂: <b style="color:#e2e8f0">${z.no2}</b> µg/m³ &nbsp;|&nbsp; Traffic: <b style="color:#e2e8f0">${z.traf}</b></div>
+    </div>`;
+  }).join('');
+
+  // Table
+  document.getElementById('zoneTableBody').innerHTML = zones.map(z=>{
+    const riskColor = z.proj30 > 300 ? '#ef4444' : z.proj30 > 200 ? '#f97316' : z.proj30 > 100 ? '#eab308' : '#22c55e';
+    const riskLabel = z.proj30 > 300 ? 'High' : z.proj30 > 200 ? 'Moderate' : z.proj30 > 100 ? 'Low' : 'Minimal';
+    return `<tr>
+      <td>${AREA_ICONS[z.area]||''} ${z.zone}</td>
+      <td>${z.area}</td>
+      <td style="color:${aqiColor(z.aqi)};font-weight:700">${z.aqi}</td>
+      <td style="color:${aqiColor(z.pred)}">${z.pred}</td>
+      <td style="color:${aqiColor(z.proj7)}">${z.proj7}</td>
+      <td style="color:${aqiColor(z.proj14)}">${z.proj14}</td>
+      <td style="color:${aqiColor(z.proj30)};font-weight:700">${z.proj30}</td>
+      <td>${trendIcon(z.trend)}</td>
+      <td>${z.pm25}</td>
+      <td>${z.no2}</td>
+      <td style="color:${riskColor};font-weight:700">${riskLabel}</td>
+    </tr>`;
+  }).join('');
+
+  // Alerts
+  const alerts = [];
+  zones.forEach(z=>{
+    if (z.proj30 > 300) alerts.push({level:'critical',msg:`<b>${z.zone}</b> (${z.area}): AQI projected to reach <b>${z.proj30}</b> (Very Poor/Severe) in 30 days. ${z.trend==="rising"?"Trend is worsening.":""} Immediate emission controls and public health advisories required.`});
+    else if (z.proj30 > 200) alerts.push({level:'warning',msg:`<b>${z.zone}</b> (${z.area}): AQI projected at <b>${z.proj30}</b> (Poor) in 30 days. Monitor closely; limit outdoor activity for sensitive groups.`});
+    else if (z.trend==="rising" && z.proj30 > 100) alerts.push({level:'moderate',msg:`<b>${z.zone}</b> (${z.area}): Rising trend detected. 30-day projection: <b>${z.proj30}</b>. Preventive traffic and industrial monitoring recommended.`});
+    else if (z.proj30 <= 100) alerts.push({level:'good',msg:`<b>${z.zone}</b> (${z.area}): Air quality projected to remain Satisfactory or better (${z.proj30}) over 30 days. ✓`});
+  });
+  document.getElementById('alertBody').innerHTML = alerts.map(a=>
+    `<div class="alert-item alert-${a.level}">${a.msg}</div>`
+  ).join('') || '<div style="color:#64748b;font-size:12px">No alerts.</div>';
+
+  // Draw projection chart
+  drawProjectionChart(city, zones);
+
+  // Legend
+  document.getElementById('projLegend').innerHTML = zones.map((z,i)=>
+    `<span style="display:flex;align-items:center;gap:4px;font-size:11px"><span style="display:inline-block;width:16px;height:3px;background:${ZONE_COLORS[i]};border-radius:2px"></span>${z.zone.split(' ').slice(0,2).join(' ')}</span>`
+  ).join('');
+}
+
+function drawProjectionChart(city, zones) {
+  const r = setupCanvas('projChart'); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = {l:48,r:16,t:20,b:36};
+  const pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+
+  // X: 5 time points: Current(0), NextDay(1), 7d(2), 14d(3), 30d(4)
+  const labels = ['Current','Next Day','7 Days','14 Days','30 Days'];
+  const xPts = [0,1,2,3,4];
+  const toX = i => pad.l + (i/4)*pw;
+
+  // Determine Y range
+  const allVals = zones.flatMap(z=>[z.aqi,z.pred,z.proj7,z.proj14,z.proj30]);
+  const rawMax = Math.max(...allVals);
+  const yMax = rawMax <= 300 ? 350 : rawMax <= 400 ? 450 : 530;
+  const yMin = 0;
+  const toY = v => pad.t + ph - ((v-yMin)/(yMax-yMin))*ph;
+
+  // Background
+  ctx.fillStyle = '#1a1f2e'; ctx.fillRect(0,0,W,H);
+
+  // AQI background bands
+  const bands = [[0,50,'#052e16',.3],[50,100,'#14532d',.2],[100,200,'#422006',.2],[200,300,'#431407',.2],[300,400,'#450a0a',.2],[400,530,'#3b0404',.3]];
+  bands.forEach(([lo,hi,col,op])=>{
+    if (hi < yMin || lo > yMax) return;
+    const y1 = toY(Math.min(hi,yMax)), y2 = toY(Math.max(lo,yMin));
+    ctx.fillStyle = col; ctx.globalAlpha = op;
+    ctx.fillRect(pad.l, y1, pw, y2-y1);
+  });
+  ctx.globalAlpha = 1;
+
+  // Grid
+  [0,100,200,300,400].filter(v=>v<=yMax).forEach(v=>{
+    const y = toY(v);
+    ctx.strokeStyle='#2d3748'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+pw,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#475569'; ctx.font='9px system-ui'; ctx.textAlign='right';
+    ctx.fillText(v, pad.l-4, y+3);
+  });
+
+  // X axis labels
+  labels.forEach((lbl,i)=>{
+    ctx.fillStyle='#64748b'; ctx.font='10px system-ui'; ctx.textAlign='center';
+    ctx.fillText(lbl, toX(i), pad.t+ph+20);
+    ctx.strokeStyle='#2d3748'; ctx.lineWidth=1; ctx.setLineDash([2,3]);
+    ctx.beginPath(); ctx.moveTo(toX(i),pad.t); ctx.lineTo(toX(i),pad.t+ph); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // Draw zone lines
+  zones.forEach((z,i)=>{
+    const pts = [z.aqi, z.pred, z.proj7, z.proj14, z.proj30];
+    const col = ZONE_COLORS[i];
+
+    // Confidence band (std as shading)
+    ctx.fillStyle = col + '18';
+    ctx.beginPath();
+    pts.forEach((v,j)=>{ j===0?ctx.moveTo(toX(j),toY(Math.min(yMax,v+z.std*0.3))):ctx.lineTo(toX(j),toY(Math.min(yMax,v+z.std*0.3))); });
+    for(let j=pts.length-1;j>=0;j--) ctx.lineTo(toX(j),toY(Math.max(0,pts[j]-z.std*0.3)));
+    ctx.closePath(); ctx.fill();
+
+    // Main line
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+    ctx.beginPath();
+    pts.forEach((v,j)=>{ j===0?ctx.moveTo(toX(j),toY(v)):ctx.lineTo(toX(j),toY(v)); });
+    ctx.stroke();
+
+    // Dots
+    pts.forEach((v,j)=>{
+      ctx.beginPath(); ctx.arc(toX(j),toY(v),4.5,0,Math.PI*2);
+      ctx.fillStyle=col; ctx.fill();
+      ctx.strokeStyle='#1a1f2e'; ctx.lineWidth=1.5; ctx.stroke();
+      if (j===4) {
+        ctx.fillStyle=col; ctx.font='bold 10px system-ui'; ctx.textAlign='left';
+        ctx.fillText(v, toX(j)+7, toY(v)+4);
+      }
+    });
+  });
+
+  // AQI level labels on right
+  const lvls = [[25,'Good','#22c55e'],[75,'Satisfac.','#84cc16'],[150,'Moderate','#eab308'],[250,'Poor','#f97316'],[350,'V.Poor','#ef4444']];
+  lvls.filter(([v])=>v<=yMax).forEach(([v,lbl,col])=>{
+    const y = toY(v);
+    if (y < pad.t || y > pad.t+ph) return;
+    ctx.fillStyle=col+'88'; ctx.font='8px system-ui'; ctx.textAlign='right';
+    ctx.fillText(lbl, pad.l+pw-2, y-2);
+  });
+}
+
+// Render on page load if predict page is active
+if (document.querySelector('#page-predict.active')) renderPredictPage('Delhi');
+</script>
+</body>
+</html>

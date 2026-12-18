@@ -1,0 +1,28 @@
+1. EDA PAGE — Distribution Shape per City*
+
+Currently, "Distribution Shape per City" displays a table containing City, Mean AQI, Median AQI, Standard Deviation, Skewness and Shape.
+
+Replace this table with an interactive visualization:
+- Add a dropdown containing all 10 existing cities.
+- Display the selected city's AQI distribution graph as the main element (approximately 70% width).
+- Display a statistics panel on the right containing Mean, Median, Standard Deviation, Skewness and Distribution Shape.
+- Use a histogram with frequency bars, mean and median vertical markers, labelled axes and a legend.
+- Update the graph and statistics dynamically when the city changes.
+- Default selection: Delhi.
+
+2. STATISTICS PAGE — Interactive Graphical Analysis*
+
+In "Statistical Analysis — Central Tendency, Spread & Correlation", retain the complete existing "Descriptive Statistics — All Variables (n = 5,000)" table WITHOUT removing or changing any existing values.
+
+Add a new section immediately below it titled "Interactive Statistical Distribution Analysis".
+
+Make all 11 variable rows clickable:
+AQI, PM2.5, PM10, NO₂, SO₂, CO, O₃, Traffic Index, Humidity, Temperature and Wind Speed.
+
+When a variable is selected:
+- Highlight its row in the existing table.
+- Display its distribution graph in the new section.
+- Show Mean, Median, Standard Deviation, Min, Q1, Q3, Max, IQR, Skewness and Correlation with AQI.
+- Use a histogram with frequency bars, mean and median markers, axes and legend.
+- Update the visualization dynamically without refreshing the page.
+- Default selection: AQI.

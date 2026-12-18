@@ -1,0 +1,53 @@
+# ============================================================
+# Smart City Air Quality Analytics Project
+# Python Requirements
+# ============================================================
+# Install all dependencies with:
+#   pip install -r requirements.txt
+# ============================================================
+
+# ── Core Data Processing ──────────────────────────────────
+pandas==2.2.2               # DataFrame operations, Excel reading
+numpy==1.26.4               # Numerical computations
+openpyxl==3.1.2             # Read/write .xlsx files (used by pandas)
+xlrd==2.0.1                 # Legacy .xls support (fallback)
+
+# ── Statistical Analysis ──────────────────────────────────
+scipy==1.13.1               # ANOVA, t-tests, Pearson correlation, Shapiro-Wilk
+statsmodels==0.14.2         # OLS regression, Tukey HSD, residual analysis
+pingouin==0.5.4             # Cohen's d effect size, pairwise t-tests
+
+# ── Machine Learning ─────────────────────────────────────
+scikit-learn==1.5.0         # LinearRegression, RandomForest, train_test_split, StandardScaler, metrics
+xgboost==2.0.3              # XGBoost regression model
+shap==0.45.1                # SHAP feature importance explanation
+
+# ── Static Visualizations ────────────────────────────────
+matplotlib==3.9.0           # Base plotting engine
+seaborn==0.13.2             # Statistical plots: heatmap, boxplot, violinplot, pairplot
+
+# ── Interactive Dashboard ─────────────────────────────────
+plotly==5.22.0              # Interactive charts: scatter, bar, pie, radar, heatmap
+dash==2.17.1                # Web dashboard framework (wraps Flask + Plotly)
+dash-bootstrap-components==1.6.0  # Bootstrap styling for Dash layouts
+
+# ── Notebook & Reporting ──────────────────────────────────
+jupyter==1.0.0              # Jupyter Notebook environment
+notebook==7.2.1             # Classic notebook interface
+nbconvert==7.16.4           # Export notebooks to PDF / HTML
+ipykernel==6.29.4           # IPython kernel for Jupyter
+
+# ── Utilities ─────────────────────────────────────────────
+python-dotenv==1.0.1        # Environment variable management
+tqdm==4.66.4                # Progress bars for long loops
+missingno==0.5.2            # Missing data visualisation
+joblib==1.4.2               # Save/load ML models (.pkl)
+
+# ── Optional: Map Visualisation ───────────────────────────
+# Uncomment if you want the city bubble map on a real India map:
+# folium==0.16.0
+# geopandas==0.14.4
+
+# ============================================================
+# Python Version: 3.10+ recommended
+# ============================================================
